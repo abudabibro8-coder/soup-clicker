@@ -654,3 +654,11 @@ body.bg-paradise::after {
   .tabs { flex-wrap: wrap; }
   .tab { flex: 1 1 40%; }
 }
+
+.td-link {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  background: linear-gradient(160deg, #81c784, #388e3c);
+  color: #fff;
+}
