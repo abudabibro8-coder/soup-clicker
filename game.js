@@ -450,7 +450,7 @@ function renderUpgradeList(containerId, defs, kind) {
         '<div class="item-desc">+' + formatNumber(def.bonus) + (kind === "auto" ? " в секунду" : " за клик") + "</div>" +
         '<div class="item-level">Уровень: ' + level + "</div>" +
       "</div>" +
-      '<button type="button" class="buy-btn" data-kind="' + kind + '" data-id="' + def.id + '"' + (canAfford(cost) ? "" : " disabled") + ">" + formatNumber(cost) + " монет</button>" +
+      '<button type="button" class="buy-btn" data-kind="' + kind + '" data-id="' + def.id + '" data-cost="' + cost + '"' + (canAfford(cost) ? "" : " disabled") + ">" + formatNumber(cost) + " монет</button>" +
       "</div>";
   }
   container.innerHTML = html;
@@ -468,7 +468,7 @@ function renderBackgrounds() {
     } else if (owned) {
       btn = '<button type="button" class="buy-btn owned" data-kind="bg-select" data-id="' + def.id + '">Выбрать</button>';
     } else {
-      btn = '<button type="button" class="buy-btn" data-kind="bg-buy" data-id="' + def.id + '"' + (canAfford(def.cost) ? "" : " disabled") + ">" + formatNumber(def.cost) + " монет</button>";
+      btn = '<button type="button" class="buy-btn" data-kind="bg-buy" data-id="' + def.id + '" data-cost="' + def.cost + '"' + (canAfford(def.cost) ? "" : " disabled") + ">" + formatNumber(def.cost) + " монет</button>";
     }
     html +=
       '<div class="item">' +
@@ -495,7 +495,7 @@ function renderSkins() {
     } else if (owned) {
       btn = '<button type="button" class="buy-btn owned" data-kind="skin-select" data-id="' + def.id + '">Выбрать</button>';
     } else {
-      btn = '<button type="button" class="buy-btn" data-kind="skin-buy" data-id="' + def.id + '"' + (canAfford(def.cost) ? "" : " disabled") + ">" + formatNumber(def.cost) + " монет</button>";
+      btn = '<button type="button" class="buy-btn" data-kind="skin-buy" data-id="' + def.id + '" data-cost="' + def.cost + '"' + (canAfford(def.cost) ? "" : " disabled") + ">" + formatNumber(def.cost) + " монет</button>";
     }
     html +=
       '<div class="item">' +
@@ -524,7 +524,7 @@ function renderMechanics() {
       btn = '<button type="button" class="buy-btn owned" disabled>Максимум</button>';
     } else {
       const label = level === 0 ? "Купить" : "Улучшить";
-      btn = '<button type="button" class="buy-btn" data-kind="mech-buy" data-id="' + def.id + '"' + (canAfford(cost) ? "" : " disabled") + ">" + label + " · " + formatNumber(cost) + " монет</button>";
+      btn = '<button type="button" class="buy-btn" data-kind="mech-buy" data-id="' + def.id + '" data-cost="' + cost + '"' + (canAfford(cost) ? "" : " disabled") + ">" + label + " · " + formatNumber(cost) + " монет</button>";
     }
     html +=
       '<div class="item">' +
@@ -640,6 +640,15 @@ function buyMechanic(id) {
   saveGame();
 }
 
+function refreshButtons() {
+  const buttons = document.querySelectorAll("button.buy-btn[data-cost]");
+  for (let i = 0; i < buttons.length; i++) {
+    const btn = buttons[i];
+    const cost = Number(btn.dataset.cost);
+    if (isFinite(cost)) btn.disabled = !canAfford(cost);
+  }
+}
+
 function handleShopClick(event) {
   const btn = event.target.closest("button.buy-btn");
   if (!btn || btn.disabled) return;
@@ -732,6 +741,7 @@ function gameLoop() {
     state.totalEarned += income;
     renderCoins();
   }
+  refreshButtons();
   saveGame();
 }
 
@@ -828,6 +838,7 @@ function init() {
   });
 
   setInterval(gameLoop, 1000);
+  setInterval(refreshButtons, 300);
   window.addEventListener("beforeunload", saveGame);
 }
 
