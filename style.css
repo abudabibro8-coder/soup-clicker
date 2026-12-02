@@ -319,7 +319,13 @@ body.bg-paradise::after {
 .soup {
   display: inline-block;
   cursor: pointer;
-  transition: transform 0.08s;
+  transition: transform 0.08s, filter 0.15s;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.soup.cooling {
+  filter: saturate(0.35) brightness(0.85);
 }
 
 .soup svg {
@@ -499,6 +505,10 @@ body.bg-paradise::after {
   background: linear-gradient(150deg, #4fc3f7, #0277bd);
 }
 
+.item-icon.mech {
+  background: linear-gradient(150deg, #aed581, #558b2f);
+}
+
 .bg-preview {
   width: 100%;
   height: 58px;
@@ -526,6 +536,13 @@ body.bg-paradise::after {
   color: #fff;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.tab,
+.menu-btn,
+.icon-btn {
+  touch-action: manipulation;
 }
 
 .items.grid .buy-btn {
@@ -610,4 +627,6 @@ body.bg-paradise::after {
   .menu-logo svg { width: 104px; }
   .soup svg { width: 160px; }
   .items.grid { grid-template-columns: 1fr; }
+  .tabs { flex-wrap: wrap; }
+  .tab { flex: 1 1 40%; }
 }

@@ -14,9 +14,9 @@
     <h1 class="game-title">СУП КЛИКЕР</h1>
     <p class="menu-subtitle">Кликай, улучшай, стань Суповым Магнатом!</p>
     <div class="menu-buttons">
-      <button id="btn-play" class="menu-btn primary">Играть</button>
-      <button id="btn-code" class="menu-btn">Ввести код</button>
-      <button id="btn-reset" class="menu-btn danger">Сбросить прогресс</button>
+      <button type="button" id="btn-play" class="menu-btn primary">Играть</button>
+      <button type="button" id="btn-code" class="menu-btn">Ввести код</button>
+      <button type="button" id="btn-reset" class="menu-btn danger">Сбросить прогресс</button>
     </div>
     <div id="menu-stats" class="menu-stats"></div>
   </div>
@@ -40,9 +40,10 @@
       </div>
 
       <nav class="tabs">
-        <button class="tab active" data-tab="upgrades">Улучшения</button>
-        <button class="tab" data-tab="backgrounds">Фоны</button>
-        <button class="tab" data-tab="skins">Скины</button>
+        <button type="button" class="tab active" data-tab="upgrades">Улучшения</button>
+        <button type="button" class="tab" data-tab="backgrounds">Фоны</button>
+        <button type="button" class="tab" data-tab="skins">Скины</button>
+        <button type="button" class="tab" data-tab="mechanics">Механики</button>
       </nav>
 
       <div id="tab-upgrades" class="tab-panel active">
@@ -60,6 +61,11 @@
       <div id="tab-skins" class="tab-panel">
         <p class="tab-note">Скины дают постоянный буст к силе клика.</p>
         <div id="skins-list" class="items grid"></div>
+      </div>
+
+      <div id="tab-mechanics" class="tab-panel">
+        <p class="tab-note">Особые механики: скорость клика и автоклик при зажатии.</p>
+        <div id="mechanics-list" class="items"></div>
       </div>
     </div>
   </div>

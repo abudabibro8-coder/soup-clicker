@@ -11,6 +11,8 @@ const CLICK_UPGRADES = [
   { id: "blackhole", name: "Ложка чёрной дыры", bonus: 45000, cost: 70000000, growth: 1.15 },
   { id: "neutron", name: "Нейтронная ложка", bonus: 250000, cost: 500000000, growth: 1.15 },
   { id: "quantum", name: "Квантовая ложка", bonus: 1400000, cost: 4000000000, growth: 1.15 },
+  { id: "annihilator", name: "Аннигилятор", bonus: 8000000, cost: 30000000000, growth: 1.15 },
+  { id: "future-spoon", name: "Ложка из будущего", bonus: 50000000, cost: 250000000000, growth: 1.15 },
 ];
 
 const AUTO_UPGRADES = [
@@ -24,6 +26,8 @@ const AUTO_UPGRADES = [
   { id: "universe", name: "Вселенная супа", bonus: 150000, cost: 200000000, growth: 1.15 },
   { id: "multiverse", name: "Мультивселенная", bonus: 1000000, cost: 1500000000, growth: 1.15 },
   { id: "fountain", name: "Бесконечный котёл", bonus: 6000000, cost: 12000000000, growth: 1.15 },
+  { id: "wormhole", name: "Червоточина", bonus: 40000000, cost: 100000000000, growth: 1.15 },
+  { id: "rift", name: "Суповой разлом", bonus: 250000000, cost: 800000000000, growth: 1.15 },
 ];
 
 const BACKGROUNDS = [
@@ -32,9 +36,11 @@ const BACKGROUNDS = [
   { id: "night", name: "Ночной город", boost: 0.25, cost: 2000, css: "bg-night" },
   { id: "space", name: "Космос", boost: 0.5, cost: 15000, css: "bg-space" },
   { id: "volcano", name: "Вулкан", boost: 1, cost: 60000, css: "bg-volcano" },
+  { id: "desert", name: "Пустыня", boost: 0.8, cost: 120000, css: "bg-desert" },
   { id: "ice", name: "Ледяная пустошь", boost: 1.5, cost: 250000, css: "bg-ice" },
   { id: "cyber", name: "Кибер-город", boost: 2.5, cost: 1000000, css: "bg-cyber" },
   { id: "paradise", name: "Мир супа", boost: 4, cost: 5000000, css: "bg-paradise" },
+  { id: "dragonland", name: "Драконьи горы", boost: 8, cost: 25000000, css: "bg-dragonland" },
 ];
 
 const SKINS = [
@@ -86,6 +92,13 @@ const SKINS = [
       steam: "#d4f4ff" },
   },
   {
+    id: "ice-soup", name: "Ледяной суп", boost: 30, cost: 25000000,
+    art: { bowlLight: "#e1f5fe", bowlDark: "#64b5f6", brothLight: "#e3f6fd", brothDark: "#4fc3f7",
+      garnish: [[70, 108, 4.5, "#ffffff"], [98, 118, 5.5, "#d4f4ff"], [124, 104, 4.5, "#ffffff"], [142, 116, 4, "#d4f4ff"]],
+      sparkles: [[58, 100, "#ffffff"], [150, 98, "#ffffff"], [104, 94, "#ffffff"]],
+      steam: "#d4f4ff" },
+  },
+  {
     id: "omega", name: "Омега-суп", boost: 15, cost: 2000000,
     art: { bowlLight: "#fff8e1", bowlDark: "#b8860b", brothLight: "#fffbe0", brothDark: "#ffb300",
       garnish: [[80, 108, 3, "#ffffff"], [120, 104, 3, "#ffffff"]],
@@ -121,12 +134,41 @@ const SKINS = [
       steam: "#a5d6a7" },
   },
   {
+    id: "storm", name: "Грозовой суп", boost: 1200, cost: 3000000000,
+    art: { bowlLight: "#78909c", bowlDark: "#263238", brothLight: "#7986cb", brothDark: "#283593",
+      garnish: [[70, 106, 4, "#455a64"], [100, 118, 4.5, "#5c6bc0"], [132, 106, 4, "#455a64"]],
+      sparkles: [[84, 98, "#ffee58"], [146, 114, "#ffee58"], [110, 128, "#ffee58"]],
+      steam: "#cfd8dc" },
+  },
+  {
     id: "singularity", name: "Сингулярность", boost: 1500, cost: 10000000000,
     art: { bowlLight: "#37474f", bowlDark: "#000000", brothLight: "#263238", brothDark: "#000000",
       garnish: [[84, 110, 1.6, "#ffffff"], [116, 104, 1.6, "#82b1ff"]],
       ring: "#ffffff",
       sparkles: [[64, 100, "#82b1ff"], [140, 120, "#82b1ff"], [100, 132, "#ffffff"]],
       steam: "#b3e5fc" },
+  },
+  {
+    id: "celestial", name: "Небесный суп", boost: 10000, cost: 100000000000,
+    art: { bowlLight: "#ffffff", bowlDark: "#b39ddb", brothLight: "#f3e8ff", brothDark: "#9575cd",
+      garnish: [[72, 106, 3, "#ffd769"], [100, 118, 3, "#ffd769"], [130, 104, 3, "#ffd769"]],
+      sparkles: [[54, 96, "#ffffff"], [100, 92, "#ffffff"], [146, 98, "#ffffff"], [66, 126, "#ffffff"], [140, 126, "#ffffff"], [100, 132, "#ffffff"], [80, 112, "#ffffff"], [122, 112, "#ffffff"]],
+      steam: "#e8eaf6" },
+  },
+];
+
+const MECHANICS = [
+  {
+    id: "cooldown", name: "Скорость клика", maxLevel: 10, baseCost: 2000, growth: 2.5,
+    value(level) { return Math.max(100, 600 - level * 50); },
+    unit: "мс",
+    desc: "Уменьшает кулдаун между кликами",
+  },
+  {
+    id: "hold", name: "Зажатие", maxLevel: 10, baseCost: 10000, growth: 2,
+    value(level) { if (level < 1) return null; return Math.max(120, 400 - (level - 1) * 30); },
+    unit: "мс",
+    desc: "Уровень 1 открывает автоклик при зажатии супа, дальше ускоряет",
   },
 ];
 
@@ -158,6 +200,8 @@ const ICONS = {
   "blackhole": '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="13" ry="4.5" fill="none" stroke="#b388ff" stroke-width="2" transform="rotate(-20 16 16)"/><circle cx="16" cy="16" r="7" fill="#12081f"/><circle cx="16" cy="16" r="7" fill="none" stroke="#7c4dff" stroke-width="1.5"/></svg>',
   "neutron": '<svg viewBox="0 0 32 32"><g fill="none" stroke="#4dd0e1" stroke-width="1.8"><ellipse cx="16" cy="16" rx="12" ry="5"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(-60 16 16)"/></g><circle cx="16" cy="16" r="3.2" fill="#ff5252"/></svg>',
   "quantum": '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#4dd0e1" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="5" fill="#26c6da"/><circle cx="14" cy="14" r="1.6" fill="#e0fbff"/></svg>',
+  "annihilator": '<svg viewBox="0 0 32 32"><g stroke="#ff5252" stroke-width="3" stroke-linecap="round"><path d="M16 3 V9"/><path d="M16 23 V29"/><path d="M3 16 H9"/><path d="M23 16 H29"/><path d="M6.5 6.5 L10.5 10.5"/><path d="M21.5 21.5 L25.5 25.5"/><path d="M25.5 6.5 L21.5 10.5"/><path d="M10.5 21.5 L6.5 25.5"/></g><circle cx="16" cy="16" r="6" fill="#ff8a65"/><circle cx="16" cy="16" r="3" fill="#ffe0b2"/></svg>',
+  "future-spoon": '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="9" rx="7.5" ry="8.5" fill="#4dd0e1"/><ellipse cx="13.5" cy="7" rx="2.5" ry="3" fill="#c9f2ff"/><rect x="14" y="16" width="4" height="13" rx="2" fill="#00838f"/><path d="M4 16 H8 M24 16 H28 M16 30 V28" stroke="#4dd0e1" stroke-width="1.6" stroke-dasharray="2 2"/></svg>',
   "pot": '<svg viewBox="0 0 32 32"><path d="M11 8 q2 -3 0 -6 M16 8 q2 -3 0 -6 M21 8 q2 -3 0 -6" stroke="#c9cdd4" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="1" y="13" width="4" height="3" rx="1.5" fill="#6d4420"/><rect x="27" y="13" width="4" height="3" rx="1.5" fill="#6d4420"/><path d="M5 14 H27 V19 A11 9 0 0 1 5 19 Z" fill="#8d5524"/><rect x="3" y="11.5" width="26" height="4" rx="2" fill="#6d4420"/></svg>',
   "chef": '<svg viewBox="0 0 32 32"><path d="M9 20 C4 20 3 13 8 11 C8 5 15 3 17 7 C22 3 28 7 26 12 C30 14 28 20 23 20 Z" fill="#fafafa"/><rect x="9" y="19" width="14" height="8" rx="2" fill="#e0e0e0"/><rect x="9" y="19" width="14" height="2.5" fill="#cfcfcf"/></svg>',
   "plant": '<svg viewBox="0 0 32 32"><rect x="6" y="8" width="3" height="12" fill="#b0bec5"/><circle cx="7.5" cy="6" r="2.2" fill="#cfd8dc" opacity="0.8"/><rect x="4" y="19" width="11" height="9" fill="#78909c"/><path d="M15 28 V16 L21 12 V18 L27 14 V28 Z" fill="#90a4ae"/><rect x="6" y="21" width="2.5" height="2.5" fill="#ffe082"/><rect x="10" y="21" width="2.5" height="2.5" fill="#ffe082"/><rect x="6" y="25" width="2.5" height="2.5" fill="#ffe082"/></svg>',
@@ -168,6 +212,10 @@ const ICONS = {
   "universe": '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#1a1040"/><path d="M16 16 C12 10 22 8 22 14 C22 20 10 22 10 15" stroke="#7c4dff" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="1.2" fill="#ffffff"/><circle cx="24" cy="22" r="1.2" fill="#b3c7ff"/><circle cx="22" cy="7" r="1" fill="#ffffff"/><circle cx="16" cy="16" r="2.2" fill="#ffd769"/></svg>',
   "multiverse": '<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="7.5" fill="#ff8a65" opacity="0.75"/><circle cx="20" cy="12" r="7.5" fill="#4fc3f7" opacity="0.75"/><circle cx="16" cy="20" r="7.5" fill="#aed581" opacity="0.75"/><circle cx="16" cy="15" r="2" fill="#ffffff"/></svg>',
   "fountain": '<svg viewBox="0 0 32 32"><path d="M11 8 q2 -3 0 -6 M16 8 q2 -3 0 -6 M21 8 q2 -3 0 -6" stroke="#c9cdd4" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 12 H27 V18 A11 9 0 0 1 5 18 Z" fill="#37474f"/><circle cx="12.5" cy="15" r="3" fill="none" stroke="#ffffff" stroke-width="1.8"/><circle cx="19.5" cy="15" r="3" fill="none" stroke="#ffffff" stroke-width="1.8"/></svg>',
+  "wormhole": '<svg viewBox="0 0 32 32"><g fill="none" stroke="#b388ff" stroke-width="2"><ellipse cx="16" cy="16" rx="13" ry="5" transform="rotate(-24 16 16)"/><ellipse cx="16" cy="16" rx="9" ry="3.4" transform="rotate(-24 16 16)"/></g><circle cx="16" cy="16" r="4.5" fill="#12081f"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#7c4dff" stroke-width="1.4"/></svg>',
+  "rift": '<svg viewBox="0 0 32 32"><path d="M17 2 L13 11 L19 14 L13 22 L18 30" stroke="#ff8a65" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 6 L17 12 L22 16 L18 24" stroke="#ffd180" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  "cooldown": '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#9aa5b1" stroke-width="3"/><path d="M16 16 V6 M16 16 L23 20" stroke="#37474f" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2" fill="#ff9f43"/></svg>',
+  "hold": '<svg viewBox="0 0 32 32"><path d="M12 15 V6 a2.2 2.2 0 0 1 4.4 0 V14 M16.4 14 V5 a2.2 2.2 0 0 1 4.4 0 V14 M20.8 14 V7 a2.2 2.2 0 0 1 4.4 0 V17 c0 6 -4 10 -9 10 s-8 -3 -10 -8 l-2 -5 a2 2 0 0 1 3.6 -1.8 L9.5 15" fill="none" stroke="#ffb74d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
 let state = defaultState();
@@ -197,9 +245,11 @@ function loadGame() {
   try {
     const data = JSON.parse(raw);
     state = { ...defaultState(), ...data };
+    if (typeof state.coins !== "number" || isNaN(state.coins)) state.coins = 0;
     if (state.infiniteMoney) state.coins = Infinity;
-    state.ownedBackgrounds = state.ownedBackgrounds.length ? state.ownedBackgrounds : ["kitchen"];
-    state.ownedSkins = state.ownedSkins.length ? state.ownedSkins : ["bowl"];
+    if (!state.upgrades || typeof state.upgrades !== "object") state.upgrades = {};
+    state.ownedBackgrounds = Array.isArray(state.ownedBackgrounds) && state.ownedBackgrounds.length ? state.ownedBackgrounds : ["kitchen"];
+    state.ownedSkins = Array.isArray(state.ownedSkins) && state.ownedSkins.length ? state.ownedSkins : ["bowl"];
   } catch (e) {
     state = defaultState();
   }
@@ -210,6 +260,24 @@ function resetGame() {
   state = defaultState();
   renderMenu();
   showScreen("menu-screen");
+}
+
+function mechanicLevel(id) {
+  return Math.min(state.upgrades[id] || 0, MECHANICS.find((m) => m.id === id).maxLevel);
+}
+
+function mechanicCost(def) {
+  const level = mechanicLevel(def.id);
+  if (level >= def.maxLevel) return null;
+  return Math.floor(def.baseCost * Math.pow(def.growth, level));
+}
+
+function clickCooldown() {
+  return MECHANICS.find((m) => m.id === "cooldown").value(mechanicLevel("cooldown"));
+}
+
+function holdInterval() {
+  return MECHANICS.find((m) => m.id === "hold").value(mechanicLevel("hold"));
 }
 
 function upgradeCost(def) {
@@ -361,161 +429,272 @@ function renderUpgrades() {
 
 function renderUpgradeList(containerId, defs, kind) {
   const container = document.getElementById(containerId);
-  container.innerHTML = "";
+  let html = "";
   for (const def of defs) {
     const level = state.upgrades[def.id] || 0;
     const cost = upgradeCost(def);
-    const item = document.createElement("div");
-    item.className = "item";
-    item.innerHTML =
+    html +=
+      '<div class="item">' +
       '<div class="item-icon ' + kind + '">' + iconSVG(def.id) + "</div>" +
       '<div class="item-info">' +
         '<div class="item-name">' + def.name + '</div>' +
         '<div class="item-desc">+' + formatNumber(def.bonus) + (kind === "auto" ? " в секунду" : " за клик") + "</div>" +
         '<div class="item-level">Уровень: ' + level + "</div>" +
+      "</div>" +
+      '<button type="button" class="buy-btn" data-kind="' + kind + '" data-id="' + def.id + '"' + (canAfford(cost) ? "" : " disabled") + ">" + formatNumber(cost) + " монет</button>" +
       "</div>";
-    const btn = document.createElement("button");
-    btn.className = "buy-btn";
-    btn.textContent = formatNumber(cost) + " монет";
-    btn.disabled = !canAfford(cost);
-    btn.addEventListener("click", () => buyUpgrade(def));
-    item.appendChild(btn);
-    container.appendChild(item);
   }
+  container.innerHTML = html;
 }
 
 function renderBackgrounds() {
   const container = document.getElementById("backgrounds-list");
-  container.innerHTML = "";
+  let html = "";
   for (const def of BACKGROUNDS) {
     const owned = state.ownedBackgrounds.includes(def.id);
     const active = state.activeBackground === def.id;
-    const item = document.createElement("div");
-    item.className = "item";
-    item.innerHTML =
+    let btn;
+    if (active) {
+      btn = '<button type="button" class="buy-btn active" disabled>Выбрано</button>';
+    } else if (owned) {
+      btn = '<button type="button" class="buy-btn owned" data-kind="bg-select" data-id="' + def.id + '">Выбрать</button>';
+    } else {
+      btn = '<button type="button" class="buy-btn" data-kind="bg-buy" data-id="' + def.id + '"' + (canAfford(def.cost) ? "" : " disabled") + ">" + formatNumber(def.cost) + " монет</button>";
+    }
+    html +=
+      '<div class="item">' +
       '<div class="bg-preview ' + def.css + '"></div>' +
       '<div class="item-info">' +
         '<div class="item-name">' + def.name + "</div>" +
         '<div class="item-desc">' + (def.boost > 0 ? "+" + Math.round(def.boost * 100) + "% к доходу" : "Без буста") + "</div>" +
+      "</div>" +
+      btn +
       "</div>";
-    const btn = document.createElement("button");
-    btn.className = "buy-btn";
-    if (active) {
-      btn.classList.add("active");
-      btn.textContent = "Выбрано";
-      btn.disabled = true;
-    } else if (owned) {
-      btn.classList.add("owned");
-      btn.textContent = "Выбрать";
-      btn.addEventListener("click", () => {
-        state.activeBackground = def.id;
-        applyBackground();
-        renderGame();
-      });
-    } else {
-      btn.textContent = formatNumber(def.cost) + " монет";
-      btn.disabled = !canAfford(def.cost);
-      btn.addEventListener("click", () => buyBackground(def));
-    }
-    item.appendChild(btn);
-    container.appendChild(item);
   }
+  container.innerHTML = html;
 }
 
 function renderSkins() {
   const container = document.getElementById("skins-list");
-  container.innerHTML = "";
+  let html = "";
   for (const def of SKINS) {
     const owned = state.ownedSkins.includes(def.id);
     const active = state.activeSkin === def.id;
-    const item = document.createElement("div");
-    item.className = "item";
-    item.innerHTML =
+    let btn;
+    if (active) {
+      btn = '<button type="button" class="buy-btn active" disabled>Выбрано</button>';
+    } else if (owned) {
+      btn = '<button type="button" class="buy-btn owned" data-kind="skin-select" data-id="' + def.id + '">Выбрать</button>';
+    } else {
+      btn = '<button type="button" class="buy-btn" data-kind="skin-buy" data-id="' + def.id + '"' + (canAfford(def.cost) ? "" : " disabled") + ">" + formatNumber(def.cost) + " монет</button>";
+    }
+    html +=
+      '<div class="item">' +
       '<div class="skin-preview">' + soupSVG(def) + "</div>" +
       '<div class="item-info">' +
         '<div class="item-name">' + def.name + "</div>" +
         '<div class="item-desc">' + (def.boost > 0 ? "+" + Math.round(def.boost * 100) + "% к клику" : "Без буста") + "</div>" +
+      "</div>" +
+      btn +
       "</div>";
-    const btn = document.createElement("button");
-    btn.className = "buy-btn";
-    if (active) {
-      btn.classList.add("active");
-      btn.textContent = "Выбрано";
-      btn.disabled = true;
-    } else if (owned) {
-      btn.classList.add("owned");
-      btn.textContent = "Выбрать";
-      btn.addEventListener("click", () => {
-        state.activeSkin = def.id;
-        renderGame();
-      });
-    } else {
-      btn.textContent = formatNumber(def.cost) + " монет";
-      btn.disabled = !canAfford(def.cost);
-      btn.addEventListener("click", () => buySkin(def));
-    }
-    item.appendChild(btn);
-    container.appendChild(item);
   }
+  container.innerHTML = html;
+}
+
+function renderMechanics() {
+  const container = document.getElementById("mechanics-list");
+  let html = "";
+  for (const def of MECHANICS) {
+    const level = mechanicLevel(def.id);
+    const value = def.value(level);
+    const valueText = value === null ? "Не куплено" : value + " " + def.unit;
+    const cost = mechanicCost(def);
+    const maxed = level >= def.maxLevel;
+    let btn;
+    if (maxed) {
+      btn = '<button type="button" class="buy-btn owned" disabled>Максимум</button>';
+    } else {
+      const label = level === 0 ? "Купить" : "Улучшить";
+      btn = '<button type="button" class="buy-btn" data-kind="mech-buy" data-id="' + def.id + '"' + (canAfford(cost) ? "" : " disabled") + ">" + label + " · " + formatNumber(cost) + " монет</button>";
+    }
+    html +=
+      '<div class="item">' +
+      '<div class="item-icon mech">' + iconSVG(def.id) + "</div>" +
+      '<div class="item-info">' +
+        '<div class="item-name">' + def.name + "</div>" +
+        '<div class="item-desc">' + def.desc + "</div>" +
+        '<div class="item-level">Сейчас: ' + valueText + (maxed ? " · максимум" : " · уровень " + level + "/" + def.maxLevel) + "</div>" +
+      "</div>" +
+      btn +
+      "</div>";
+  }
+  container.innerHTML = html;
 }
 
 function renderGame() {
-  renderCoins();
-  renderUpgrades();
-  renderBackgrounds();
-  renderSkins();
-  document.getElementById("soup").innerHTML = soupSVG(getActiveSkin());
+  safeRender(renderCoins);
+  safeRender(renderUpgrades);
+  safeRender(renderBackgrounds);
+  safeRender(renderSkins);
+  safeRender(renderMechanics);
+  safeRender(() => {
+    document.getElementById("soup").innerHTML = soupSVG(getActiveSkin());
+  });
 }
 
-function buyUpgrade(def) {
+function safeRender(fn) {
+  try {
+    fn();
+  } catch (e) {
+    if (typeof console !== "undefined") console.error(e);
+  }
+}
+
+function buyUpgrade(id) {
+  const def = CLICK_UPGRADES.find((d) => d.id === id) || AUTO_UPGRADES.find((d) => d.id === id);
+  if (!def) return;
   const cost = upgradeCost(def);
   if (!canAfford(cost)) return;
   spend(cost);
   state.upgrades[def.id] = (state.upgrades[def.id] || 0) + 1;
-  renderGame();
+  renderCoins();
+  renderUpgrades();
   saveGame();
 }
 
-function buyBackground(def) {
+function buyBackground(id) {
+  const def = BACKGROUNDS.find((d) => d.id === id);
+  if (!def || state.ownedBackgrounds.includes(id)) return;
   if (!canAfford(def.cost)) return;
   spend(def.cost);
-  state.ownedBackgrounds.push(def.id);
-  state.activeBackground = def.id;
+  state.ownedBackgrounds.push(id);
+  state.activeBackground = id;
   applyBackground();
-  renderGame();
+  renderCoins();
+  renderBackgrounds();
   saveGame();
 }
 
-function buySkin(def) {
+function buySkin(id) {
+  const def = SKINS.find((d) => d.id === id);
+  if (!def || state.ownedSkins.includes(id)) return;
   if (!canAfford(def.cost)) return;
   spend(def.cost);
-  state.ownedSkins.push(def.id);
-  state.activeSkin = def.id;
-  renderGame();
+  state.ownedSkins.push(id);
+  state.activeSkin = id;
+  renderCoins();
+  renderSkins();
+  document.getElementById("soup").innerHTML = soupSVG(getActiveSkin());
   saveGame();
+}
+
+function selectBackground(id) {
+  if (!state.ownedBackgrounds.includes(id)) return;
+  state.activeBackground = id;
+  applyBackground();
+  renderBackgrounds();
+  renderCoins();
+  saveGame();
+}
+
+function selectSkin(id) {
+  if (!state.ownedSkins.includes(id)) return;
+  state.activeSkin = id;
+  renderSkins();
+  document.getElementById("soup").innerHTML = soupSVG(getActiveSkin());
+  saveGame();
+}
+
+function buyMechanic(id) {
+  const def = MECHANICS.find((d) => d.id === id);
+  if (!def) return;
+  const cost = mechanicCost(def);
+  if (cost === null || !canAfford(cost)) return;
+  spend(cost);
+  state.upgrades[id] = mechanicLevel(id) + 1;
+  renderCoins();
+  renderMechanics();
+  saveGame();
+}
+
+function handleShopClick(event) {
+  const btn = event.target.closest("button.buy-btn");
+  if (!btn || btn.disabled) return;
+  const id = btn.dataset.id;
+  switch (btn.dataset.kind) {
+    case "click":
+    case "auto":
+      buyUpgrade(id);
+      break;
+    case "bg-buy":
+      buyBackground(id);
+      break;
+    case "bg-select":
+      selectBackground(id);
+      break;
+    case "skin-buy":
+      buySkin(id);
+      break;
+    case "skin-select":
+      selectSkin(id);
+      break;
+    case "mech-buy":
+      buyMechanic(id);
+      break;
+  }
 }
 
 function spawnFloatText(x, y, text) {
   const el = document.createElement("div");
   el.className = "float-text";
   el.textContent = text;
-  el.style.left = x - 20 + "px";
+  el.style.left = x - 20 + (Math.random() * 30 - 15) + "px";
   el.style.top = y - 30 + "px";
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 800);
 }
 
-function onSoupClick(event) {
+let lastClickTime = 0;
+let cooldownTimer = null;
+let holdTimer = null;
+
+function performClick(x, y) {
+  const now = Date.now();
+  if (now - lastClickTime < clickCooldown()) return false;
+  lastClickTime = now;
   const value = clickValue();
   if (!state.infiniteMoney) state.coins += value;
   state.totalEarned += value;
   state.totalClicks++;
-  spawnFloatText(event.clientX, event.clientY, "+" + formatNumber(value));
+  spawnFloatText(x, y, "+" + formatNumber(value));
   renderCoins();
   const soup = document.getElementById("soup");
   soup.classList.remove("pulse");
   void soup.offsetWidth;
   soup.classList.add("pulse");
+  soup.classList.add("cooling");
+  if (cooldownTimer) clearTimeout(cooldownTimer);
+  cooldownTimer = setTimeout(() => soup.classList.remove("cooling"), clickCooldown());
+  return true;
+}
+
+function onSoupPointerDown(event) {
+  event.preventDefault();
+  const rect = document.getElementById("soup").getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 3;
+  performClick(event.clientX || cx, event.clientY || cy);
+  const interval = holdInterval();
+  if (interval && !holdTimer) {
+    holdTimer = setInterval(() => performClick(cx, cy), interval);
+  }
+}
+
+function onSoupPointerUp() {
+  if (holdTimer) {
+    clearInterval(holdTimer);
+    holdTimer = null;
+  }
 }
 
 let lastAutoTick = Date.now();
@@ -570,6 +749,7 @@ function init() {
 
   document.getElementById("btn-play").addEventListener("click", () => {
     lastAutoTick = Date.now();
+    lastClickTime = 0;
     renderGame();
     showScreen("game-screen");
   });
@@ -592,7 +772,18 @@ function init() {
     if (e.key === "Enter") applyCode();
   });
 
-  document.getElementById("soup").addEventListener("click", onSoupClick);
+  const soup = document.getElementById("soup");
+  soup.addEventListener("pointerdown", onSoupPointerDown);
+  soup.addEventListener("pointerup", onSoupPointerUp);
+  soup.addEventListener("pointercancel", onSoupPointerUp);
+  soup.addEventListener("pointerleave", onSoupPointerUp);
+  soup.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  document.getElementById("click-upgrades").addEventListener("click", handleShopClick);
+  document.getElementById("auto-upgrades").addEventListener("click", handleShopClick);
+  document.getElementById("backgrounds-list").addEventListener("click", handleShopClick);
+  document.getElementById("skins-list").addEventListener("click", handleShopClick);
+  document.getElementById("mechanics-list").addEventListener("click", handleShopClick);
 
   document.querySelectorAll(".tab").forEach((tab) => {
     tab.addEventListener("click", () => {
