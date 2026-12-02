@@ -1,48 +1,174 @@
 const SAVE_KEY = "soupClickerSave_v1";
-const SECRET_CODE = "123ййй";
 
 const CLICK_UPGRADES = [
-  { id: "spoon", name: "Ложка", emoji: "🥄", bonus: 1, cost: 15, growth: 1.15 },
-  { id: "fork", name: "Суповая вилка", emoji: "🍴", bonus: 4, cost: 200, growth: 1.15 },
-  { id: "ladle", name: "Половник", emoji: "🫗", bonus: 15, cost: 1500, growth: 1.15 },
-  { id: "whisk", name: "Магический венчик", emoji: "✨", bonus: 60, cost: 12000, growth: 1.15 },
-  { id: "mega", name: "Ложка богов", emoji: "⚡", bonus: 300, cost: 100000, growth: 1.15 },
-  { id: "golden-ladle", name: "Золотой половник", emoji: "🏆", bonus: 1500, cost: 900000, growth: 1.15 },
-  { id: "supernova", name: "Сверхновая ложка", emoji: "🌟", bonus: 8000, cost: 8000000, growth: 1.15 },
-  { id: "blackhole", name: "Ложка чёрной дыры", emoji: "🕳️", bonus: 45000, cost: 70000000, growth: 1.15 },
+  { id: "spoon", name: "Ложка", bonus: 1, cost: 15, growth: 1.15 },
+  { id: "fork", name: "Суповая вилка", bonus: 4, cost: 200, growth: 1.15 },
+  { id: "ladle", name: "Половник", bonus: 15, cost: 1500, growth: 1.15 },
+  { id: "whisk", name: "Магический венчик", bonus: 60, cost: 12000, growth: 1.15 },
+  { id: "mega", name: "Ложка богов", bonus: 300, cost: 100000, growth: 1.15 },
+  { id: "golden-ladle", name: "Золотой половник", bonus: 1500, cost: 900000, growth: 1.15 },
+  { id: "supernova", name: "Сверхновая ложка", bonus: 8000, cost: 8000000, growth: 1.15 },
+  { id: "blackhole", name: "Ложка чёрной дыры", bonus: 45000, cost: 70000000, growth: 1.15 },
+  { id: "neutron", name: "Нейтронная ложка", bonus: 250000, cost: 500000000, growth: 1.15 },
+  { id: "quantum", name: "Квантовая ложка", bonus: 1400000, cost: 4000000000, growth: 1.15 },
 ];
 
 const AUTO_UPGRADES = [
-  { id: "pot", name: "Кастрюля", emoji: "🍯", bonus: 1, cost: 50, growth: 1.15 },
-  { id: "chef", name: "Повар", emoji: "👨‍🍳", bonus: 5, cost: 600, growth: 1.15 },
-  { id: "plant", name: "Суповой завод", emoji: "🏭", bonus: 25, cost: 5000, growth: 1.15 },
-  { id: "farm", name: "Фабрика супов", emoji: "🏢", bonus: 120, cost: 40000, growth: 1.15 },
-  { id: "planet", name: "Планета-суп", emoji: "🪐", bonus: 700, cost: 350000, growth: 1.15 },
-  { id: "orbit", name: "Суповая орбита", emoji: "🛰️", bonus: 4000, cost: 3000000, growth: 1.15 },
-  { id: "galaxy", name: "Галактика супа", emoji: "🌌", bonus: 25000, cost: 25000000, growth: 1.15 },
-  { id: "universe", name: "Вселенная супа", emoji: "🌀", bonus: 150000, cost: 200000000, growth: 1.15 },
+  { id: "pot", name: "Кастрюля", bonus: 1, cost: 50, growth: 1.15 },
+  { id: "chef", name: "Повар", bonus: 5, cost: 600, growth: 1.15 },
+  { id: "plant", name: "Суповой завод", bonus: 25, cost: 5000, growth: 1.15 },
+  { id: "farm", name: "Фабрика супов", bonus: 120, cost: 40000, growth: 1.15 },
+  { id: "planet", name: "Планета-суп", bonus: 700, cost: 350000, growth: 1.15 },
+  { id: "orbit", name: "Суповая орбита", bonus: 4000, cost: 3000000, growth: 1.15 },
+  { id: "galaxy", name: "Галактика супа", bonus: 25000, cost: 25000000, growth: 1.15 },
+  { id: "universe", name: "Вселенная супа", bonus: 150000, cost: 200000000, growth: 1.15 },
+  { id: "multiverse", name: "Мультивселенная", bonus: 1000000, cost: 1500000000, growth: 1.15 },
+  { id: "fountain", name: "Бесконечный котёл", bonus: 6000000, cost: 12000000000, growth: 1.15 },
 ];
 
 const BACKGROUNDS = [
-  { id: "kitchen", name: "Домашняя кухня", emoji: "🏠", boost: 0, cost: 0, css: "bg-kitchen" },
-  { id: "village", name: "Деревенская кухня", emoji: "🌳", boost: 0.1, cost: 300, css: "bg-village" },
-  { id: "night", name: "Ночной город", emoji: "🌃", boost: 0.25, cost: 2000, css: "bg-night" },
-  { id: "space", name: "Космос", emoji: "🚀", boost: 0.5, cost: 15000, css: "bg-space" },
-  { id: "volcano", name: "Вулкан", emoji: "🌋", boost: 1, cost: 60000, css: "bg-volcano" },
+  { id: "kitchen", name: "Домашняя кухня", boost: 0, cost: 0, css: "bg-kitchen" },
+  { id: "village", name: "Деревенская кухня", boost: 0.1, cost: 300, css: "bg-village" },
+  { id: "night", name: "Ночной город", boost: 0.25, cost: 2000, css: "bg-night" },
+  { id: "space", name: "Космос", boost: 0.5, cost: 15000, css: "bg-space" },
+  { id: "volcano", name: "Вулкан", boost: 1, cost: 60000, css: "bg-volcano" },
+  { id: "ice", name: "Ледяная пустошь", boost: 1.5, cost: 250000, css: "bg-ice" },
+  { id: "cyber", name: "Кибер-город", boost: 2.5, cost: 1000000, css: "bg-cyber" },
+  { id: "paradise", name: "Мир супа", boost: 4, cost: 5000000, css: "bg-paradise" },
 ];
 
 const SKINS = [
-  { id: "bowl", name: "Обычная тарелка", emoji: "🥣", boost: 0, cost: 0 },
-  { id: "gold", name: "Золотой суп", emoji: "🥇", boost: 0.25, cost: 500 },
-  { id: "rainbow", name: "Радужный суп", emoji: "🌈", boost: 0.5, cost: 3000 },
-  { id: "lava", name: "Лавовый суп", emoji: "♨️", boost: 1, cost: 12000 },
-  { id: "gods", name: "Суп богов", emoji: "👑", boost: 2.5, cost: 50000 },
-  { id: "cosmic", name: "Космический суп", emoji: "🚀", boost: 4, cost: 150000 },
-  { id: "diamond", name: "Алмазный суп", emoji: "💎", boost: 7.5, cost: 500000 },
-  { id: "omega", name: "Омега-суп", emoji: "🌟", boost: 15, cost: 2000000 },
-  { id: "void", name: "Пустотный суп", emoji: "🕳️", boost: 40, cost: 10000000 },
-  { id: "infinity", name: "Бесконечный суп", emoji: "♾️", boost: 100, cost: 50000000 },
+  {
+    id: "bowl", name: "Обычная тарелка", boost: 0, cost: 0,
+    art: { bowlLight: "#f5f0e8", bowlDark: "#c9bfae", brothLight: "#f2a94f", brothDark: "#d97b1f",
+      garnish: [[70, 104, 4, "#5e9e44"], [125, 116, 4, "#5e9e44"], [95, 120, 3.5, "#4d8a37"], [140, 102, 3, "#6fae52"]],
+      steam: "#d9d2c5" },
+  },
+  {
+    id: "gold", name: "Золотой суп", boost: 0.25, cost: 500,
+    art: { bowlLight: "#ffd769", bowlDark: "#c8971c", brothLight: "#ffe28a", brothDark: "#e8a91d",
+      garnish: [[75, 106, 3.5, "#fff3c4"], [120, 118, 3.5, "#fff3c4"], [100, 100, 3, "#fffbe8"]],
+      sparkles: [[60, 96, "#fffbe8"], [150, 118, "#fffbe8"], [100, 130, "#fffbe8"]],
+      steam: "#ffe9a8" },
+  },
+  {
+    id: "rainbow", name: "Радужный суп", boost: 0.5, cost: 3000,
+    art: { bowlLight: "#f3eefc", bowlDark: "#b9a7d8", brothLight: "#fbe8ff", brothDark: "#d9b3f0",
+      garnish: [[68, 108, 4.5, "#ff6b6b"], [90, 100, 4.5, "#ffb347"], [112, 114, 4.5, "#6bd66b"], [135, 104, 4.5, "#5b9bff"], [100, 124, 4.5, "#c86bff"]],
+      steam: "#e8d5ff" },
+  },
+  {
+    id: "lava", name: "Лавовый суп", boost: 1, cost: 12000,
+    art: { bowlLight: "#4a4a4a", bowlDark: "#1c1c1c", brothLight: "#ffd180", brothDark: "#c62828",
+      garnish: [[72, 108, 4, "#7f1d1d"], [118, 100, 3.5, "#7f1d1d"], [100, 122, 4.5, "#8b2a1a"], [140, 114, 3, "#6e1616"]],
+      sparkles: [[88, 96, "#ffd180"], [128, 120, "#ffd180"]],
+      steam: "#ffb3a1" },
+  },
+  {
+    id: "gods", name: "Суп богов", boost: 2.5, cost: 50000,
+    art: { bowlLight: "#ffffff", bowlDark: "#d4af37", brothLight: "#fff3c4", brothDark: "#f0b429",
+      garnish: [[78, 106, 3.5, "#ffffff"], [124, 116, 3.5, "#ffffff"]],
+      sparkles: [[56, 98, "#ffffff"], [148, 100, "#ffffff"], [100, 94, "#ffffff"], [92, 128, "#ffffff"], [134, 128, "#ffffff"]],
+      steam: "#fff6d9" },
+  },
+  {
+    id: "cosmic", name: "Космический суп", boost: 4, cost: 150000,
+    art: { bowlLight: "#5a4ba8", bowlDark: "#241b56", brothLight: "#3b2a8f", brothDark: "#120a3d",
+      garnish: [[66, 106, 2, "#ffffff"], [88, 118, 1.6, "#b3c7ff"], [110, 100, 2.2, "#ffffff"], [132, 112, 1.6, "#9fa8ff"], [148, 104, 1.4, "#ffffff"], [56, 118, 1.4, "#c5cae9"]],
+      sparkles: [[100, 108, "#80d6ff"]],
+      steam: "#9fa8ff" },
+  },
+  {
+    id: "diamond", name: "Алмазный суп", boost: 7.5, cost: 500000,
+    art: { bowlLight: "#e6f7ff", bowlDark: "#7fb8d4", brothLight: "#c9f2ff", brothDark: "#2ba7d9",
+      garnish: [[70, 108, 4, "#e0fbff"], [95, 118, 5, "#b3ecff"], [122, 104, 4, "#e0fbff"], [142, 116, 3.5, "#b3ecff"]],
+      sparkles: [[58, 100, "#ffffff"], [150, 98, "#ffffff"], [104, 94, "#ffffff"]],
+      steam: "#d4f4ff" },
+  },
+  {
+    id: "omega", name: "Омега-суп", boost: 15, cost: 2000000,
+    art: { bowlLight: "#fff8e1", bowlDark: "#b8860b", brothLight: "#fffbe0", brothDark: "#ffb300",
+      garnish: [[80, 108, 3, "#ffffff"], [120, 104, 3, "#ffffff"]],
+      sparkles: [[54, 96, "#fffde7"], [100, 92, "#fffde7"], [146, 98, "#fffde7"], [66, 124, "#fffde7"], [140, 126, "#fffde7"], [100, 132, "#fffde7"]],
+      steam: "#fff3b0" },
+  },
+  {
+    id: "void", name: "Пустотный суп", boost: 40, cost: 10000000,
+    art: { bowlLight: "#23233d", bowlDark: "#08080f", brothLight: "#1a1030", brothDark: "#000000",
+      garnish: [[74, 110, 1.8, "#b388ff"], [126, 106, 1.8, "#7c4dff"], [100, 120, 1.5, "#9575cd"]],
+      ring: "#7c4dff",
+      steam: "#7c4dff" },
+  },
+  {
+    id: "infinity", name: "Бесконечный суп", boost: 100, cost: 50000000,
+    art: { bowlLight: "#80deea", bowlDark: "#7b1fa2", brothLight: "#b2ebf2", brothDark: "#8e24aa",
+      garnish: [[70, 106, 4, "#ff8a80"], [95, 118, 4, "#ffe082"], [120, 102, 4, "#a5d6a7"], [142, 112, 4, "#90caf9"]],
+      sparkles: [[100, 96, "#ffffff"]],
+      steam: "#b2ebf2" },
+  },
+  {
+    id: "phoenix", name: "Суп феникса", boost: 250, cost: 200000000,
+    art: { bowlLight: "#ff7043", bowlDark: "#8d2a0b", brothLight: "#ffcc80", brothDark: "#e64a19",
+      garnish: [[72, 108, 4.5, "#ff9100"], [100, 100, 3.5, "#ffab40"], [128, 116, 4.5, "#ff6d00"]],
+      sparkles: [[58, 98, "#ffd180"], [146, 102, "#ffd180"], [102, 130, "#ffd180"]],
+      steam: "#ffab91" },
+  },
+  {
+    id: "dragon", name: "Драконий суп", boost: 600, cost: 1000000000,
+    art: { bowlLight: "#2e7d5b", bowlDark: "#123c2a", brothLight: "#66bb6a", brothDark: "#1b5e20",
+      garnish: [[70, 106, 4, "#a5d6a7"], [92, 118, 4, "#81c784"], [114, 104, 4, "#a5d6a7"], [136, 116, 4, "#81c784"]],
+      sparkles: [[100, 96, "#dcedc8"]],
+      steam: "#a5d6a7" },
+  },
+  {
+    id: "singularity", name: "Сингулярность", boost: 1500, cost: 10000000000,
+    art: { bowlLight: "#37474f", bowlDark: "#000000", brothLight: "#263238", brothDark: "#000000",
+      garnish: [[84, 110, 1.6, "#ffffff"], [116, 104, 1.6, "#82b1ff"]],
+      ring: "#ffffff",
+      sparkles: [[64, 100, "#82b1ff"], [140, 120, "#82b1ff"], [100, 132, "#ffffff"]],
+      steam: "#b3e5fc" },
+  },
 ];
+
+const CODES = {
+  "123ййй": {
+    message: "Код принят! Бесконечные деньги активированы!",
+    apply() {
+      state.infiniteMoney = true;
+      state.coins = Infinity;
+    },
+  },
+  "1.01upd": {
+    message: "Код принят! +1 000 000 монет!",
+    apply() {
+      if (!state.infiniteMoney) state.coins += 1000000;
+      state.totalEarned += 1000000;
+    },
+  },
+};
+
+const ICONS = {
+  "spoon": '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="9" rx="7.5" ry="8.5" fill="#e8963c"/><ellipse cx="13.5" cy="7" rx="2.5" ry="3" fill="#f7c173"/><rect x="14" y="16" width="4" height="13" rx="2" fill="#b06f28"/></svg>',
+  "fork": '<svg viewBox="0 0 32 32"><rect x="14" y="13" width="4" height="16" rx="2" fill="#8d99ae"/><rect x="9" y="3" width="3" height="12" rx="1.5" fill="#8d99ae"/><rect x="14.5" y="3" width="3" height="12" rx="1.5" fill="#8d99ae"/><rect x="20" y="3" width="3" height="12" rx="1.5" fill="#8d99ae"/><rect x="9" y="10" width="14" height="4" rx="2" fill="#8d99ae"/></svg>',
+  "ladle": '<svg viewBox="0 0 32 32"><circle cx="14" cy="22" r="7.5" fill="#9aa5b1"/><circle cx="14" cy="22" r="4.5" fill="#e8963c"/><path d="M14 15 C14 8 24 9 26 4" stroke="#9aa5b1" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>',
+  "whisk": '<svg viewBox="0 0 32 32"><rect x="14" y="2" width="4" height="8" rx="2" fill="#6d6875"/><path d="M16 10 C8 14 8 26 16 29 C24 26 24 14 16 10 Z" fill="none" stroke="#9aa5b1" stroke-width="2"/><path d="M16 10 V29 M12.5 12 C11.5 18 12.5 24 16 28 M19.5 12 C20.5 18 19.5 24 16 28" stroke="#c9cdd4" stroke-width="1.6" fill="none"/></svg>',
+  "mega": '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="9" rx="7.5" ry="8.5" fill="#ffd769"/><ellipse cx="13.5" cy="7" rx="2.5" ry="3" fill="#fff3c4"/><rect x="14" y="16" width="4" height="13" rx="2" fill="#c8971c"/><path d="M17 4 L13 10.5 H16 L14 15.5 L20 8.5 H16.5 Z" fill="#ffffff" stroke="#e8a91d" stroke-width="0.6"/></svg>',
+  "golden-ladle": '<svg viewBox="0 0 32 32"><circle cx="14" cy="22" r="7.5" fill="#ffd769"/><circle cx="14" cy="22" r="4.5" fill="#fff3c4"/><path d="M14 15 C14 8 24 9 26 4" stroke="#c8971c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M11 20 l1.5 1.5 M17 20 l-1.5 1.5" stroke="#e8a91d" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  "supernova": '<svg viewBox="0 0 32 32"><g stroke="#ff9f43" stroke-width="2.5" stroke-linecap="round"><path d="M16 2 V8"/><path d="M16 24 V30"/><path d="M2 16 H8"/><path d="M24 16 H30"/><path d="M6 6 L10 10"/><path d="M22 22 L26 26"/><path d="M26 6 L22 10"/><path d="M10 22 L6 26"/></g><circle cx="16" cy="16" r="5" fill="#ffd769"/><circle cx="16" cy="16" r="2.5" fill="#fff3c4"/></svg>',
+  "blackhole": '<svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="13" ry="4.5" fill="none" stroke="#b388ff" stroke-width="2" transform="rotate(-20 16 16)"/><circle cx="16" cy="16" r="7" fill="#12081f"/><circle cx="16" cy="16" r="7" fill="none" stroke="#7c4dff" stroke-width="1.5"/></svg>',
+  "neutron": '<svg viewBox="0 0 32 32"><g fill="none" stroke="#4dd0e1" stroke-width="1.8"><ellipse cx="16" cy="16" rx="12" ry="5"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(-60 16 16)"/></g><circle cx="16" cy="16" r="3.2" fill="#ff5252"/></svg>',
+  "quantum": '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#4dd0e1" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="5" fill="#26c6da"/><circle cx="14" cy="14" r="1.6" fill="#e0fbff"/></svg>',
+  "pot": '<svg viewBox="0 0 32 32"><path d="M11 8 q2 -3 0 -6 M16 8 q2 -3 0 -6 M21 8 q2 -3 0 -6" stroke="#c9cdd4" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="1" y="13" width="4" height="3" rx="1.5" fill="#6d4420"/><rect x="27" y="13" width="4" height="3" rx="1.5" fill="#6d4420"/><path d="M5 14 H27 V19 A11 9 0 0 1 5 19 Z" fill="#8d5524"/><rect x="3" y="11.5" width="26" height="4" rx="2" fill="#6d4420"/></svg>',
+  "chef": '<svg viewBox="0 0 32 32"><path d="M9 20 C4 20 3 13 8 11 C8 5 15 3 17 7 C22 3 28 7 26 12 C30 14 28 20 23 20 Z" fill="#fafafa"/><rect x="9" y="19" width="14" height="8" rx="2" fill="#e0e0e0"/><rect x="9" y="19" width="14" height="2.5" fill="#cfcfcf"/></svg>',
+  "plant": '<svg viewBox="0 0 32 32"><rect x="6" y="8" width="3" height="12" fill="#b0bec5"/><circle cx="7.5" cy="6" r="2.2" fill="#cfd8dc" opacity="0.8"/><rect x="4" y="19" width="11" height="9" fill="#78909c"/><path d="M15 28 V16 L21 12 V18 L27 14 V28 Z" fill="#90a4ae"/><rect x="6" y="21" width="2.5" height="2.5" fill="#ffe082"/><rect x="10" y="21" width="2.5" height="2.5" fill="#ffe082"/><rect x="6" y="25" width="2.5" height="2.5" fill="#ffe082"/></svg>',
+  "farm": '<svg viewBox="0 0 32 32"><rect x="8" y="5" width="16" height="23" rx="1.5" fill="#546e7a"/><g fill="#ffe082"><rect x="11" y="8" width="3" height="3"/><rect x="18" y="8" width="3" height="3"/><rect x="11" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="11" y="20" width="3" height="3"/><rect x="18" y="20" width="3" height="3"/></g><rect x="14.5" y="24" width="3" height="4" fill="#37474f"/></svg>',
+  "planet": '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="9" fill="#ff9f43"/><circle cx="12.5" cy="12.5" r="2" fill="#e07b2a"/><circle cx="20" cy="19" r="2.6" fill="#e07b2a"/><ellipse cx="16" cy="16" rx="14" ry="4.5" fill="none" stroke="#ffd769" stroke-width="2" transform="rotate(-18 16 16)"/></svg>',
+  "orbit": '<svg viewBox="0 0 32 32"><path d="M16 12 V6" stroke="#cfd8dc" stroke-width="2"/><circle cx="16" cy="5" r="1.6" fill="#ffffff"/><rect x="13" y="12" width="6" height="8" rx="1.5" fill="#b0bec5"/><rect x="3" y="13.5" width="8" height="5" rx="1" fill="#4fc3f7"/><rect x="21" y="13.5" width="8" height="5" rx="1" fill="#4fc3f7"/></svg>',
+  "galaxy": '<svg viewBox="0 0 32 32"><path d="M16 16 C10 8 24 4 26 12 C28 20 12 26 8 18 C5 12 14 8 18 12" stroke="#b388ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="16" r="3" fill="#ffd769"/><circle cx="7" cy="9" r="1.2" fill="#ffffff"/><circle cx="26" cy="24" r="1.2" fill="#ffffff"/><circle cx="24" cy="6" r="1" fill="#b3c7ff"/></svg>',
+  "universe": '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#1a1040"/><path d="M16 16 C12 10 22 8 22 14 C22 20 10 22 10 15" stroke="#7c4dff" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="1.2" fill="#ffffff"/><circle cx="24" cy="22" r="1.2" fill="#b3c7ff"/><circle cx="22" cy="7" r="1" fill="#ffffff"/><circle cx="16" cy="16" r="2.2" fill="#ffd769"/></svg>',
+  "multiverse": '<svg viewBox="0 0 32 32"><circle cx="12" cy="12" r="7.5" fill="#ff8a65" opacity="0.75"/><circle cx="20" cy="12" r="7.5" fill="#4fc3f7" opacity="0.75"/><circle cx="16" cy="20" r="7.5" fill="#aed581" opacity="0.75"/><circle cx="16" cy="15" r="2" fill="#ffffff"/></svg>',
+  "fountain": '<svg viewBox="0 0 32 32"><path d="M11 8 q2 -3 0 -6 M16 8 q2 -3 0 -6 M21 8 q2 -3 0 -6" stroke="#c9cdd4" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 12 H27 V18 A11 9 0 0 1 5 18 Z" fill="#37474f"/><circle cx="12.5" cy="15" r="3" fill="none" stroke="#ffffff" stroke-width="1.8"/><circle cx="19.5" cy="15" r="3" fill="none" stroke="#ffffff" stroke-width="1.8"/></svg>',
+};
 
 let state = defaultState();
 
@@ -153,13 +279,70 @@ function applyBackground() {
   document.body.className = getActiveBackground().css;
 }
 
+function sparklesSVG(list) {
+  return (list || []).map((s) =>
+    '<path d="M' + s[0] + " " + (s[1] - 4) +
+    " L" + (s[0] + 1.2) + " " + (s[1] - 1.2) +
+    " L" + (s[0] + 4) + " " + s[1] +
+    " L" + (s[0] + 1.2) + " " + (s[1] + 1.2) +
+    " L" + s[0] + " " + (s[1] + 4) +
+    " L" + (s[0] - 1.2) + " " + (s[1] + 1.2) +
+    " L" + (s[0] - 4) + " " + s[1] +
+    " L" + (s[0] - 1.2) + " " + (s[1] - 1.2) + ' Z" fill="' + s[2] + '" opacity="0.9"/>'
+  ).join("");
+}
+
+function soupSVG(skin) {
+  const a = skin.art;
+  const uid = "g-" + skin.id;
+  const garnish = (a.garnish || []).map((g) =>
+    '<circle cx="' + g[0] + '" cy="' + g[1] + '" r="' + g[2] + '" fill="' + g[3] + '" opacity="0.95"/>'
+  ).join("");
+  const ring = a.ring
+    ? '<ellipse cx="100" cy="110" rx="58" ry="15" fill="none" stroke="' + a.ring + '" stroke-width="2.5" opacity="0.8"/>'
+    : "";
+  const steamColor = a.steam || "#d9d2c5";
+  return (
+    '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">' +
+    "<defs>" +
+    '<radialGradient id="' + uid + '-broth" cx="50%" cy="42%" r="65%">' +
+    '<stop offset="0%" stop-color="' + a.brothLight + '"/>' +
+    '<stop offset="100%" stop-color="' + a.brothDark + '"/>' +
+    "</radialGradient>" +
+    '<linearGradient id="' + uid + '-bowl" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="' + a.bowlLight + '"/>' +
+    '<stop offset="100%" stop-color="' + a.bowlDark + '"/>' +
+    "</linearGradient>" +
+    "</defs>" +
+    '<g class="steam-layer">' +
+    '<path class="steam s1" d="M78 62 q7 -11 0 -22 q-7 -11 0 -20" stroke="' + steamColor + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<path class="steam s2" d="M102 58 q7 -12 0 -23 q-7 -11 0 -20" stroke="' + steamColor + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    '<path class="steam s3" d="M126 62 q7 -11 0 -22 q-7 -11 0 -20" stroke="' + steamColor + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+    "</g>" +
+    '<path d="M20 110 C20 150 52 174 100 174 C148 174 180 150 180 110 Z" fill="url(#' + uid + '-bowl)"/>' +
+    '<ellipse cx="100" cy="176" rx="30" ry="6" fill="' + a.bowlDark + '"/>' +
+    '<ellipse cx="100" cy="110" rx="80" ry="27" fill="' + a.bowlDark + '"/>' +
+    '<ellipse cx="100" cy="110" rx="73" ry="23" fill="url(#' + uid + '-broth)"/>' +
+    ring +
+    garnish +
+    sparklesSVG(a.sparkles) +
+    '<path d="M38 122 C40 140 55 156 72 162" stroke="' + a.bowlLight + '" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.55"/>' +
+    "</svg>"
+  );
+}
+
+function iconSVG(id) {
+  return ICONS[id] || ICONS["spoon"];
+}
+
 function renderMenu() {
+  document.getElementById("menu-logo").innerHTML = soupSVG(getActiveSkin());
   const stats = document.getElementById("menu-stats");
   if (state.totalEarned > 0 || state.totalClicks > 0) {
     stats.innerHTML =
-      "Всего заработано: 🪙 " + formatNumber(state.totalEarned) +
+      "Всего заработано: " + formatNumber(state.totalEarned) + " монет" +
       "<br>Кликов сделано: " + formatNumber(state.totalClicks) +
-      (state.infiniteMoney ? "<br>🔑 Активирован код на бесконечные деньги!" : "");
+      (state.infiniteMoney ? "<br>Код на бесконечные деньги активирован!" : "");
   } else {
     stats.innerHTML = "";
   }
@@ -172,11 +355,11 @@ function renderCoins() {
 }
 
 function renderUpgrades() {
-  renderUpgradeList("click-upgrades", CLICK_UPGRADES);
-  renderUpgradeList("auto-upgrades", AUTO_UPGRADES);
+  renderUpgradeList("click-upgrades", CLICK_UPGRADES, "click");
+  renderUpgradeList("auto-upgrades", AUTO_UPGRADES, "auto");
 }
 
-function renderUpgradeList(containerId, defs) {
+function renderUpgradeList(containerId, defs, kind) {
   const container = document.getElementById(containerId);
   container.innerHTML = "";
   for (const def of defs) {
@@ -185,15 +368,15 @@ function renderUpgradeList(containerId, defs) {
     const item = document.createElement("div");
     item.className = "item";
     item.innerHTML =
-      '<div class="item-emoji">' + def.emoji + "</div>" +
+      '<div class="item-icon ' + kind + '">' + iconSVG(def.id) + "</div>" +
       '<div class="item-info">' +
         '<div class="item-name">' + def.name + '</div>' +
-        '<div class="item-desc">+' + formatNumber(def.bonus) + (defs === AUTO_UPGRADES ? " в секунду" : " за клик") + "</div>" +
+        '<div class="item-desc">+' + formatNumber(def.bonus) + (kind === "auto" ? " в секунду" : " за клик") + "</div>" +
         '<div class="item-level">Уровень: ' + level + "</div>" +
       "</div>";
     const btn = document.createElement("button");
     btn.className = "buy-btn";
-    btn.textContent = "🪙 " + formatNumber(cost);
+    btn.textContent = formatNumber(cost) + " монет";
     btn.disabled = !canAfford(cost);
     btn.addEventListener("click", () => buyUpgrade(def));
     item.appendChild(btn);
@@ -210,7 +393,7 @@ function renderBackgrounds() {
     const item = document.createElement("div");
     item.className = "item";
     item.innerHTML =
-      '<div class="item-emoji">' + def.emoji + "</div>" +
+      '<div class="bg-preview ' + def.css + '"></div>' +
       '<div class="item-info">' +
         '<div class="item-name">' + def.name + "</div>" +
         '<div class="item-desc">' + (def.boost > 0 ? "+" + Math.round(def.boost * 100) + "% к доходу" : "Без буста") + "</div>" +
@@ -230,7 +413,7 @@ function renderBackgrounds() {
         renderGame();
       });
     } else {
-      btn.textContent = "🪙 " + formatNumber(def.cost);
+      btn.textContent = formatNumber(def.cost) + " монет";
       btn.disabled = !canAfford(def.cost);
       btn.addEventListener("click", () => buyBackground(def));
     }
@@ -248,7 +431,7 @@ function renderSkins() {
     const item = document.createElement("div");
     item.className = "item";
     item.innerHTML =
-      '<div class="item-emoji">' + def.emoji + "</div>" +
+      '<div class="skin-preview">' + soupSVG(def) + "</div>" +
       '<div class="item-info">' +
         '<div class="item-name">' + def.name + "</div>" +
         '<div class="item-desc">' + (def.boost > 0 ? "+" + Math.round(def.boost * 100) + "% к клику" : "Без буста") + "</div>" +
@@ -267,7 +450,7 @@ function renderSkins() {
         renderGame();
       });
     } else {
-      btn.textContent = "🪙 " + formatNumber(def.cost);
+      btn.textContent = formatNumber(def.cost) + " монет";
       btn.disabled = !canAfford(def.cost);
       btn.addEventListener("click", () => buySkin(def));
     }
@@ -281,9 +464,7 @@ function renderGame() {
   renderUpgrades();
   renderBackgrounds();
   renderSkins();
-  const soup = document.getElementById("soup");
-  const skin = getActiveSkin();
-  soup.textContent = skin.emoji;
+  document.getElementById("soup").innerHTML = soupSVG(getActiveSkin());
 }
 
 function buyUpgrade(def) {
@@ -368,16 +549,16 @@ function applyCode() {
   const input = document.getElementById("code-input");
   const message = document.getElementById("code-message");
   const code = input.value.trim().toLowerCase();
-  if (code === SECRET_CODE.toLowerCase()) {
-    state.infiniteMoney = true;
-    state.coins = Infinity;
+  const entry = CODES[code];
+  if (entry) {
+    entry.apply();
     saveGame();
-    message.textContent = "✅ Код принят! Бесконечные деньги активированы!";
+    message.textContent = entry.message;
     message.className = "code-message success";
     renderMenu();
     setTimeout(closeCodeModal, 1200);
   } else {
-    message.textContent = "❌ Неверный код!";
+    message.textContent = "Неверный код!";
     message.className = "code-message error";
   }
 }
