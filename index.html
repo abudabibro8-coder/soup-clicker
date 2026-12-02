@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Суп Кликер</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-kitchen">
+
+  <div id="menu-screen" class="screen menu-screen">
+    <h1 class="game-title">🍲 СУП КЛИКЕР</h1>
+    <p class="menu-subtitle">Кликай, улучшай, стань Суповым Магнатом!</p>
+    <div class="menu-buttons">
+      <button id="btn-play" class="menu-btn primary">▶ Играть</button>
+      <button id="btn-code" class="menu-btn">🔑 Ввести код</button>
+      <button id="btn-reset" class="menu-btn danger">🗑 Сбросить прогресс</button>
+    </div>
+    <div id="menu-stats" class="menu-stats"></div>
+  </div>
+
+  <div id="game-screen" class="screen game-screen hidden">
+    <header class="game-header">
+      <button id="btn-back" class="icon-btn" title="В главное меню">←</button>
+      <div class="money-box">
+        <div class="coins">🪙 <span id="coins">0</span></div>
+        <div class="income-info">
+          <span id="click-value">+1 за клик</span> · <span id="auto-value">0 в секунду</span>
+        </div>
+      </div>
+      <div class="header-spacer"></div>
+    </header>
+
+    <div class="game-main">
+      <div id="click-area" class="click-area">
+        <div id="soup" class="soup">🥣</div>
+        <p class="click-hint">Жми на суп!</p>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="upgrades">⬆ Улучшения</button>
+        <button class="tab" data-tab="backgrounds">🖼 Фоны</button>
+        <button class="tab" data-tab="skins">🍲 Скины</button>
+      </nav>
+
+      <div id="tab-upgrades" class="tab-panel active">
+        <h3 class="section-title">🔪 За клик</h3>
+        <div id="click-upgrades" class="items"></div>
+        <h3 class="section-title">⚙ Автодобыча</h3>
+        <div id="auto-upgrades" class="items"></div>
+      </div>
+
+      <div id="tab-backgrounds" class="tab-panel">
+        <p class="tab-note">Фоны дают постоянный буст ко всему доходу.</p>
+        <div id="backgrounds-list" class="items grid"></div>
+      </div>
+
+      <div id="tab-skins" class="tab-panel">
+        <p class="tab-note">Скины дают постоянный буст к силе клика.</p>
+        <div id="skins-list" class="items grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="code-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2>🔑 Ввод кода</h2>
+      <input id="code-input" type="text" placeholder="Введи код..." autocomplete="off">
+      <p id="code-message" class="code-message"></p>
+      <div class="modal-buttons">
+        <button id="code-ok" class="menu-btn primary">Применить</button>
+        <button id="code-cancel" class="menu-btn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
