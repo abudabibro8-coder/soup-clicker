@@ -12,7 +12,8 @@ REPO_DIR=$(cd "$(dirname "$0")/.." && pwd)
 WORK_DIR=${WORK_DIR:-/tmp/apk-work}
 
 mkdir -p "$WORK_DIR/assets" "$WORK_DIR/src/com/soup/clicker" "$WORK_DIR/classes" "$WORK_DIR/dexout"
-cp "$REPO_DIR/index.html" "$REPO_DIR/style.css" "$REPO_DIR/game.js" "$WORK_DIR/assets/"
+cp "$REPO_DIR/index.html" "$REPO_DIR/style.css" "$REPO_DIR/game.js" \
+  "$REPO_DIR/tower-defense.html" "$REPO_DIR/tower-defense.css" "$REPO_DIR/tower-defense.js" "$WORK_DIR/assets/"
 cp "$REPO_DIR/android/AndroidManifest.xml" "$WORK_DIR/"
 cp "$REPO_DIR/android/src/com/soup/clicker/MainActivity.java" "$WORK_DIR/src/com/soup/clicker/"
 cp -r "$REPO_DIR/android/res" "$WORK_DIR/res"

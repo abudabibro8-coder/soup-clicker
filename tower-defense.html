@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Товер Дефенс: Страны</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232e5d3a'/%3E%3Cpath d='M20 70 L20 40 L35 40 L35 28 L50 40 L50 28 L65 40 L65 28 L80 44 L80 70 Z' fill='%23d9b36a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="tower-defense.css">
+</head>
+<body>
+
+  <div id="menu-screen" class="screen menu-screen">
+    <div class="menu-emblem">🛡️</div>
+    <h1 class="game-title">ТОВЕР ДЕФЕНС<br><span class="title-small">СТРАНЫ</span></h1>
+    <p class="menu-subtitle">Расставь страны вдоль дороги и не пропусти врагов к столице!</p>
+    <div class="flag-row">
+      <span class="mini-flag" style="background:linear-gradient(180deg,#fff 33%,#0039a6 33% 66%,#d52b1e 66%)"></span>
+      <span class="mini-flag" style="background:linear-gradient(180deg,#b22234 33%,#fff 33% 66%,#3c3b6e 66%)"></span>
+      <span class="mini-flag" style="background:linear-gradient(180deg,#000 33%,#dd0000 33% 66%,#ffce00 66%)"></span>
+      <span class="mini-flag" style="background:linear-gradient(90deg,#0055a4 33%,#fff 33% 66%,#ef4135 66%)"></span>
+      <span class="mini-flag" style="background:linear-gradient(180deg,#fff 33%,#012169 33% 66%,#fff 66%)"></span>
+      <span class="mini-flag" style="background:#fff;box-shadow:inset 0 0 0 2px #ccc"><i style="width:12px;height:12px;border-radius:50%;background:#bc002d"></i></span>
+      <span class="mini-flag" style="background:#de2910"></span>
+    </div>
+    <div class="menu-buttons">
+      <button type="button" id="btn-start" class="menu-btn primary">Играть</button>
+      <a href="index.html" class="menu-btn">← Суп Кликер</a>
+    </div>
+    <div class="howto">
+      <p>1. Выбери страну в магазине внизу.</p>
+      <p>2. Кликни на траву, чтобы построить башню.</p>
+      <p>3. Кликни по башне, чтобы улучшить или продать её.</p>
+      <p>4. Волны бесконечны — каждая сильнее. Боссы каждые 5 волн!</p>
+    </div>
+    <div id="menu-best" class="menu-stats"></div>
+  </div>
+
+  <div id="game-screen" class="screen game-screen hidden">
+    <header class="game-header">
+      <a href="tower-defense.html" class="icon-btn" title="Заново">↺</a>
+      <div class="hud">
+        <div class="hud-item" title="Монеты">🪙 <span id="hud-money">0</span></div>
+        <div class="hud-item" title="Жизни">❤️ <span id="hud-lives">0</span></div>
+        <div class="hud-item" title="Волна">🌊 <span id="hud-wave">0</span></div>
+      </div>
+      <button id="btn-speed" class="icon-btn" title="Скорость">x1</button>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="960" height="540"></canvas>
+      <div id="tower-panel" class="tower-panel hidden">
+        <div class="tp-head">
+          <span id="tp-flag" class="tp-flag"></span>
+          <div>
+            <div id="tp-name" class="tp-name"></div>
+            <div id="tp-level" class="tp-level"></div>
+          </div>
+          <button id="tp-close" class="icon-btn small">✕</button>
+        </div>
+        <div id="tp-stats" class="tp-stats"></div>
+        <div class="tp-buttons">
+          <button id="tp-upgrade" class="menu-btn primary small-btn">Улучшить</button>
+          <button id="tp-sell" class="menu-btn danger small-btn">Продать</button>
+        </div>
+      </div>
+      <div id="banner" class="banner hidden"></div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btn-wave" class="menu-btn primary wave-btn">Начать волну 1</button>
+    </div>
+
+    <nav class="shop" id="shop"></nav>
+  </div>
+
+  <div id="gameover-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h2 id="go-title">Столица пала!</h2>
+      <p id="go-text"></p>
+      <div class="modal-buttons">
+        <button id="go-retry" class="menu-btn primary">Играть снова</button>
+        <a href="index.html" class="menu-btn">В Суп Кликер</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="tower-defense.js"></script>
+</body>
+</html>
