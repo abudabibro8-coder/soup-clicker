@@ -7,6 +7,9 @@ const CLICK_UPGRADES = [
   { id: "ladle", name: "Половник", emoji: "🫗", bonus: 15, cost: 1500, growth: 1.15 },
   { id: "whisk", name: "Магический венчик", emoji: "✨", bonus: 60, cost: 12000, growth: 1.15 },
   { id: "mega", name: "Ложка богов", emoji: "⚡", bonus: 300, cost: 100000, growth: 1.15 },
+  { id: "golden-ladle", name: "Золотой половник", emoji: "🏆", bonus: 1500, cost: 900000, growth: 1.15 },
+  { id: "supernova", name: "Сверхновая ложка", emoji: "🌟", bonus: 8000, cost: 8000000, growth: 1.15 },
+  { id: "blackhole", name: "Ложка чёрной дыры", emoji: "🕳️", bonus: 45000, cost: 70000000, growth: 1.15 },
 ];
 
 const AUTO_UPGRADES = [
@@ -15,6 +18,9 @@ const AUTO_UPGRADES = [
   { id: "plant", name: "Суповой завод", emoji: "🏭", bonus: 25, cost: 5000, growth: 1.15 },
   { id: "farm", name: "Фабрика супов", emoji: "🏢", bonus: 120, cost: 40000, growth: 1.15 },
   { id: "planet", name: "Планета-суп", emoji: "🪐", bonus: 700, cost: 350000, growth: 1.15 },
+  { id: "orbit", name: "Суповая орбита", emoji: "🛰️", bonus: 4000, cost: 3000000, growth: 1.15 },
+  { id: "galaxy", name: "Галактика супа", emoji: "🌌", bonus: 25000, cost: 25000000, growth: 1.15 },
+  { id: "universe", name: "Вселенная супа", emoji: "🌀", bonus: 150000, cost: 200000000, growth: 1.15 },
 ];
 
 const BACKGROUNDS = [
@@ -31,6 +37,11 @@ const SKINS = [
   { id: "rainbow", name: "Радужный суп", emoji: "🌈", boost: 0.5, cost: 3000 },
   { id: "lava", name: "Лавовый суп", emoji: "♨️", boost: 1, cost: 12000 },
   { id: "gods", name: "Суп богов", emoji: "👑", boost: 2.5, cost: 50000 },
+  { id: "cosmic", name: "Космический суп", emoji: "🚀", boost: 4, cost: 150000 },
+  { id: "diamond", name: "Алмазный суп", emoji: "💎", boost: 7.5, cost: 500000 },
+  { id: "omega", name: "Омега-суп", emoji: "🌟", boost: 15, cost: 2000000 },
+  { id: "void", name: "Пустотный суп", emoji: "🕳️", boost: 40, cost: 10000000 },
+  { id: "infinity", name: "Бесконечный суп", emoji: "♾️", boost: 100, cost: 50000000 },
 ];
 
 let state = defaultState();
