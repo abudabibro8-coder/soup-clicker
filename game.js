@@ -245,11 +245,20 @@ function loadGame() {
   try {
     const data = JSON.parse(raw);
     state = { ...defaultState(), ...data };
-    if (typeof state.coins !== "number" || isNaN(state.coins)) state.coins = 0;
+    if (typeof state.coins !== "number" || !isFinite(state.coins)) state.coins = state.infiniteMoney ? Infinity : 0;
     if (state.infiniteMoney) state.coins = Infinity;
     if (!state.upgrades || typeof state.upgrades !== "object") state.upgrades = {};
-    state.ownedBackgrounds = Array.isArray(state.ownedBackgrounds) && state.ownedBackgrounds.length ? state.ownedBackgrounds : ["kitchen"];
-    state.ownedSkins = Array.isArray(state.ownedSkins) && state.ownedSkins.length ? state.ownedSkins : ["bowl"];
+    for (const key of Object.keys(state.upgrades)) {
+      const value = Number(state.upgrades[key]);
+      if (!isFinite(value) || value < 0) delete state.upgrades[key];
+      else state.upgrades[key] = Math.floor(value);
+    }
+    if (!BACKGROUNDS.some((b) => b.id === state.activeBackground)) state.activeBackground = "kitchen";
+    if (!SKINS.some((s) => s.id === state.activeSkin)) state.activeSkin = "bowl";
+    state.ownedBackgrounds = BACKGROUNDS.filter((b) => state.ownedBackgrounds.includes(b.id)).map((b) => b.id);
+    state.ownedSkins = SKINS.filter((s) => state.ownedSkins.includes(s.id)).map((s) => s.id);
+    if (!state.ownedBackgrounds.length) state.ownedBackgrounds = ["kitchen"];
+    if (!state.ownedSkins.length) state.ownedSkins = ["bowl"];
   } catch (e) {
     state = defaultState();
   }
@@ -546,8 +555,22 @@ function safeRender(fn) {
   try {
     fn();
   } catch (e) {
+    showErrorToast("Ошибка отрисовки: " + (e && e.message ? e.message : e));
     if (typeof console !== "undefined") console.error(e);
   }
+}
+
+function showErrorToast(text) {
+  let toast = document.getElementById("error-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "error-toast";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = text;
+  toast.classList.add("visible");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove("visible"), 5000);
 }
 
 function buyUpgrade(id) {
@@ -743,6 +766,9 @@ function applyCode() {
 }
 
 function init() {
+  window.addEventListener("error", (e) => {
+    showErrorToast("Ошибка: " + (e.message || "неизвестно"));
+  });
   loadGame();
   applyBackground();
   renderMenu();
@@ -791,6 +817,13 @@ function init() {
       document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
       tab.classList.add("active");
       document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
+      const renderers = {
+        upgrades: renderUpgrades,
+        backgrounds: renderBackgrounds,
+        skins: renderSkins,
+        mechanics: renderMechanics,
+      };
+      if (renderers[tab.dataset.tab]) safeRender(renderers[tab.dataset.tab]);
     });
   });
 

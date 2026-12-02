@@ -622,6 +622,30 @@ body.bg-paradise::after {
   justify-content: center;
 }
 
+#error-toast {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(211, 47, 47, 0.95);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 100;
+  word-break: break-word;
+}
+
+#error-toast.visible {
+  opacity: 1;
+}
+
 @media (max-width: 420px) {
   .game-title { font-size: 30px; }
   .menu-logo svg { width: 104px; }
