@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PITBIKE ESCAPE — убегай от ментов</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#0a0e1a; font-family:'Arial Black', Arial, sans-serif; }
+  #game { position:fixed; inset:0; }
+  .hud { position:fixed; color:#fff; text-shadow:0 2px 0 #000, 0 0 12px rgba(0,0,0,.8); pointer-events:none; z-index:5; }
+  #score { top:16px; left:20px; font-size:34px; color:#ffe14d; }
+  #score small { font-size:14px; color:#fff; display:block; letter-spacing:2px; }
+  #style { top:16px; right:20px; text-align:right; }
+  #styleNum { font-size:34px; color:#ff5ce1; }
+  #combo { font-size:16px; color:#7dff8a; height:20px; }
+  #cops { top:70px; left:20px; font-size:15px; letter-spacing:1px; color:#ff6b6b; }
+  #bustedWrap { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); width:340px; height:22px; background:rgba(0,0,0,.55); border:2px solid #fff; border-radius:6px; display:none; z-index:6; }
+  #bustedBar { height:100%; width:0%; background:linear-gradient(90deg,#ffd23f,#ff3838); border-radius:3px; }
+  #bustedWrap span { position:absolute; inset:0; text-align:center; font-size:13px; line-height:20px; color:#fff; letter-spacing:3px; }
+  #speedo { position:fixed; bottom:24px; right:24px; text-align:right; color:#fff; z-index:5; text-shadow:0 2px 0 #000; }
+  #speedo .kmh { font-size:44px; color:#4dd8ff; }
+  #speedo small { letter-spacing:2px; font-size:12px; }
+  #trickMsg { position:fixed; top:32%; left:50%; transform:translateX(-50%); font-size:30px; color:#7dff8a; letter-spacing:2px; opacity:0; transition:opacity .25s; z-index:6; text-shadow:0 2px 0 #000; }
+  #msg { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:10; background:rgba(5,8,18,.82); color:#fff; text-align:center; }
+  #msg h1 { font-size:52px; color:#ffe14d; letter-spacing:2px; margin-bottom:8px; transform:rotate(-2deg); }
+  #msg h2 { font-size:20px; color:#ff5ce1; margin-bottom:26px; }
+  #msg p { font-size:15px; line-height:1.9; color:#cfd6ff; margin-bottom:26px; }
+  #msg b { color:#7dff8a; }
+  #msg button { pointer-events:auto; font-family:inherit; font-size:22px; padding:14px 46px; background:#ffe14d; color:#111; border:none; border-radius:8px; cursor:pointer; box-shadow:0 6px 0 #b39b00; letter-spacing:1px; }
+  #msg button:active { transform:translateY(4px); box-shadow:0 2px 0 #b39b00; }
+  #overlayFlash { position:fixed; inset:0; background:#f00; opacity:0; pointer-events:none; z-index:4; }
+  #hint { position:fixed; bottom:24px; left:20px; font-size:12px; color:#9aa3c7; letter-spacing:1px; z-index:5; text-shadow:0 1px 0 #000; }
+  #touch { display:none; }
+  @media (pointer: coarse) {
+    #hint { display:none; }
+    #touch { display:block; position:fixed; inset:0; z-index:7; pointer-events:none; }
+    .tbtn { position:fixed; pointer-events:auto; width:76px; height:76px; border-radius:50%;
+      background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.45); color:#fff;
+      font-family:inherit; font-size:15px; font-weight:bold; touch-action:none; user-select:none; -webkit-user-select:none;
+      display:flex; align-items:center; justify-content:center; text-shadow:0 1px 0 #000; }
+    .tbtn:active { background:rgba(255,225,77,.35); }
+    #tLeft { left:18px; bottom:96px; }
+    #tRight { left:110px; bottom:96px; }
+    #tGas { right:18px; bottom:140px; width:92px; height:92px; background:rgba(125,255,138,.18); border-color:rgba(125,255,138,.6); }
+    #tBrake { right:126px; bottom:96px; }
+    #tWheelie { right:18px; bottom:34px; background:rgba(255,92,225,.18); border-color:rgba(255,92,225,.6); }
+  }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div class="hud" id="score">0<small>ОЧКИ</small></div>
+<div class="hud" id="style"><div id="styleNum">0</div><div id="combo"></div><small style="letter-spacing:2px;font-size:12px">КРУТОСТЬ</small></div>
+<div class="hud" id="cops"></div>
+<div id="bustedWrap"><div id="bustedBar"></div><span>ТЕБЯ ВАЛЯТ! УХОДИ!</span></div>
+<div id="speedo"><div class="kmh">0</div><small>КМ/Ч</small></div>
+<div id="trickMsg"></div>
+<div id="overlayFlash"></div>
+<div id="hint">W/S — газ/тормоз · A/D — руль · SHIFT — вилли · ПРОБЕЛ — ручник · M — звук</div>
+<div id="touch">
+  <div class="tbtn" id="tLeft">◀</div>
+  <div class="tbtn" id="tRight">▶</div>
+  <div class="tbtn" id="tGas">ГАЗ</div>
+  <div class="tbtn" id="tBrake">ТОРМ</div>
+  <div class="tbtn" id="tWheelie">ВИЛЛИ</div>
+</div>
+<div id="msg">
+  <h1>PITBIKE ESCAPE</h1>
+  <h2>убегай от ментов, собирай заявки и хрумки, гоняй станты</h2>
+  <p>
+    <b>W / ↑</b> — газ &nbsp;·&nbsp; <b>S / ↓</b> — тормоз &nbsp;·&nbsp; <b>A D / ← →</b> — руль<br>
+    <b>SHIFT</b> — вилли (крутость капает) &nbsp;·&nbsp; в воздухе <b>A/D</b> — вращение (большая крутость)<br>
+    <b>🟡 Заявки</b> = очки &nbsp;·&nbsp; <b>🍩 Хрумки</b> = подлечивают и множат комбо<br>
+    Копы таранят — если шкала сверху заполнится, <b>BUSTED</b>
+  </p>
+  <button id="startBtn">ПОЕХАЛИ!</button>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const W = () => window.innerWidth, H = () => window.innerHeight;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const rand = (a,b)=>a+Math.random()*(b-a);
+const TAU = Math.PI*2;
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W(),H());
+document.getElementById('game').appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101733);
+scene.fog = new THREE.Fog(0x101733, 120, 420);
+const camera = new THREE.PerspectiveCamera(70, W()/H(), .1, 900);
+window.addEventListener('resize', ()=>{ camera.aspect=W()/H(); camera.updateProjectionMatrix(); renderer.setSize(W(),H()); });
+
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x2a2417, .9));
+const sun = new THREE.DirectionalLight(0xfff2cc, 1.2);
+sun.position.set(120,200,60);
+scene.add(sun);
+
+// ---------- world ----------
+const GROUND = 600;
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(GROUND*2, GROUND*2),
+  new THREE.MeshLambertMaterial({ color:0x2c3a26 })
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -0.05;
+scene.add(ground);
+
+const roadMat = new THREE.MeshLambertMaterial({ color:0x2b2b31 });
+const lineMat = new THREE.MeshBasicMaterial({ color:0xd8d84a });
+function addRoad(x,z,w,l){
+  const r = new THREE.Mesh(new THREE.PlaneGeometry(w,l), roadMat);
+  r.rotation.x=-Math.PI/2; r.position.set(x,0,z); scene.add(r);
+  for(let i=-l/2+6;i<l/2;i+=12){
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.4,5), lineMat);
+    m.rotation.x=-Math.PI/2; m.position.set(x,.02,z+i); scene.add(m);
+  }
+}
+addRoad(0,0,18,GROUND*2); addRoad(0,0,GROUND*2,18);
+addRoad(120,0,14,GROUND*2); addRoad(-120,0,14,GROUND*2);
+addRoad(0,120,GROUND*2,14); addRoad(0,-120,GROUND*2,14);
+
+const bldMats = [0x3a4668,0x4a3d63,0x365a55,0x5a4636,0x444a5e].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const winMat = new THREE.MeshBasicMaterial({color:0xffe9a8});
+function onRoad(x,z){ return Math.abs(x)<11||Math.abs(z)<11||Math.abs(Math.abs(x)-120)<9||Math.abs(Math.abs(z)-120)<9; }
+const cityGroup = new THREE.Group(); scene.add(cityGroup);
+for(let i=0;i<130;i++){
+  const x=rand(-280,280), z=rand(-280,280);
+  if(onRoad(x,z)) continue;
+  const w=rand(8,20), h=rand(8,45), d=rand(8,20);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), bldMats[i%bldMats.length]);
+  b.position.set(x,h/2,z); cityGroup.add(b);
+  const wins=new THREE.Mesh(new THREE.PlaneGeometry(w*.7,h*.7), winMat);
+  wins.position.set(x, h*0.55, z + d/2 + .06); cityGroup.add(wins);
+}
+
+// ramps
+const ramps=[];
+const rampMat=new THREE.MeshLambertMaterial({color:0x8a4de8});
+function addRamp(x,z,ang){
+  const len=16,h=4.2,w=8;
+  const g=new THREE.Group();
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,0.5,Math.hypot(len,h)),rampMat);
+  mesh.rotation.x=-Math.atan2(h,len);
+  mesh.position.y=h/2;
+  g.add(mesh);
+  g.position.set(x,0,z); g.rotation.y=ang;
+  scene.add(g);
+  const dir=new THREE.Vector3(Math.sin(ang),0,Math.cos(ang));
+  ramps.push({x,z,dir,len,h,w,ang});
+}
+addRamp(30,40,0); addRamp(-40,-30,Math.PI); addRamp(100,-60,Math.PI/2);
+addRamp(-90,70,-Math.PI/2); addRamp(0,-100,0.4); addRamp(60,110,Math.PI+0.3);
+function rampHeight(px,pz){
+  for(const r of ramps){
+    const dx=px-r.x, dz=pz-r.z;
+    const fwd=dx*r.dir.x+dz*r.dir.z, side=dx*-r.dir.z+dz*r.dir.x;
+    if(Math.abs(side)<r.w/2 && fwd>0 && fwd<r.len) return { h:(fwd/r.len)*r.h, r, fwd };
+  }
+  return null;
+}
+
+// ---------- bike factory ----------
+function makeBike(bodyColor, riderColor, isCop){
+  const g=new THREE.Group();
+  const mBody=new THREE.MeshLambertMaterial({color:bodyColor});
+  const mDark=new THREE.MeshLambertMaterial({color:0x1c1c22});
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.5,.5,2.2), mBody); frame.position.y=.9; g.add(frame);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.5,.25,.9), mDark); seat.position.set(0,1.15,-.55); g.add(seat);
+  const bars=new THREE.Mesh(new THREE.BoxGeometry(1.1,.12,.12), mDark); bars.position.set(0,1.5,.85); g.add(bars);
+  const wg=new THREE.CylinderGeometry(.45,.45,.3,14);
+  const front=new THREE.Mesh(wg,mDark); front.rotation.z=Math.PI/2; front.position.set(0,.45,1.05); g.add(front);
+  const rear=new THREE.Mesh(wg,mDark); rear.rotation.z=Math.PI/2; rear.position.set(0,.45,-.85); g.add(rear);
+  const fork=new THREE.Mesh(new THREE.BoxGeometry(.14,.9,.14), mDark); fork.position.set(0,1,.95); fork.rotation.x=.25; g.add(fork);
+  const rider=new THREE.Group();
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(.55,.7,.4), new THREE.MeshLambertMaterial({color:riderColor}));
+  torso.position.set(0,1.7,-.35); torso.rotation.x=.4; rider.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.24,10,10), new THREE.MeshLambertMaterial({color:0x222226}));
+  head.position.set(0,2.15,-.15); rider.add(head);
+  const legs=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.3), mDark);
+  legs.position.set(0,1.15,-.15); legs.rotation.x=-.5; rider.add(legs);
+  g.add(rider);
+  if(isCop){
+    const l1=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.3), new THREE.MeshBasicMaterial({color:0xff2222}));
+    const l2=new THREE.Mesh(new THREE.BoxGeometry(.3,.18,.3), new THREE.MeshBasicMaterial({color:0x2244ff}));
+    l1.position.set(-.2,1.35,0); l2.position.set(.2,1.35,0);
+    g.add(l1,l2); g.userData.lights=[l1,l2];
+  } else {
+    const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,.9,8), new THREE.MeshLambertMaterial({color:0x9aa0ad}));
+    exhaust.rotation.x=Math.PI/2-.2; exhaust.position.set(.3,.75,-1.2); g.add(exhaust);
+  }
+  scene.add(g);
+  return g;
+}
+
+// ---------- player ----------
+const player = {
+  mesh: makeBike(0xff8c1a, 0x2e86ff, false),
+  x:0, z:8, y:0, vy:0, yaw:0, speed:0, pitch:0, roll:0,
+  airborne:false, spin:0, wheelie:false, wheelieT:0,
+};
+const P = player;
+
+// ---------- cops ----------
+const cops=[];
+function spawnCop(){
+  const a=Math.random()*TAU, d=rand(45,70);
+  const mesh=makeBike(0x22335c, 0x18324f, true);
+  cops.push({ mesh, x:P.x+Math.cos(a)*d, z:P.z+Math.sin(a)*d, y:0, vy:0, yaw:0, speed:20 });
+}
+function copCountForScore(s){ return clamp(1+Math.floor(s/400),1,7); }
+
+// ---------- pickups ----------
+const pickups=[];
+const paperMat=new THREE.MeshBasicMaterial({color:0xffe14d});
+const donutMat=new THREE.MeshLambertMaterial({color:0xff5ce1});
+const donutMat2=new THREE.MeshLambertMaterial({color:0x7dff8a});
+const paperGeo=new THREE.BoxGeometry(.9,.06,.6);
+const donutGeo=new THREE.TorusGeometry(.5,.22,10,18);
+function spawnPickup(p){
+  let x,z,tries=0;
+  do{ x=rand(-260,260); z=rand(-260,260); tries++; }while(onRoad(x,z)&&tries<20);
+  p.type = Math.random()<0.6 ? 'zayavka' : 'hrumka';
+  p.mesh = new THREE.Mesh(p.type==='zayavka'?paperGeo:donutGeo, p.type==='zayavka'?paperMat:(Math.random()<.5?donutMat:donutMat2));
+  p.mesh.position.set(x,1.2,z);
+  scene.add(p.mesh);
+  p.x=x; p.z=z; p.spin=Math.random()*TAU;
+}
+for(let i=0;i<70;i++){ const p={}; spawnPickup(p); pickups.push(p); }
+
+// ---------- audio ----------
+let audioCtx=null, engineOsc=null, engineGain=null, soundOn=true;
+function initAudio(){
+  if(audioCtx) return;
+  try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    engineOsc=audioCtx.createOscillator(); engineOsc.type='sawtooth';
+    engineGain=audioCtx.createGain(); engineGain.gain.value=0;
+    engineOsc.connect(engineGain).connect(audioCtx.destination);
+    engineOsc.start();
+  }catch(e){ soundOn=false; }
+}
+function beep(freq,dur,type='square',vol=.15){
+  if(!audioCtx||!soundOn) return;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+  o.connect(g).connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime+dur);
+}
+
+// ---------- state ----------
+const S = {
+  running:false, over:false,
+  score:0, style:0, combo:1, comboT:0,
+  busted:0, time:0, sirenT:0, flashT:0,
+};
+const keys={};
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(e.code==='KeyM') soundOn=!soundOn;
+  if(['ArrowUp','ArrowDown','Space'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+const touchMap={tLeft:'KeyA',tRight:'KeyD',tGas:'KeyW',tBrake:'KeyS',tWheelie:'ShiftLeft'};
+for(const [id,code] of Object.entries(touchMap)){
+  const el=document.getElementById(id);
+  if(!el) continue;
+  const on=e=>{ e.preventDefault(); keys[code]=true; initAudio(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); };
+  const off=e=>{ e.preventDefault(); keys[code]=false; };
+  el.addEventListener('pointerdown',on);
+  el.addEventListener('pointerup',off);
+  el.addEventListener('pointercancel',off);
+  el.addEventListener('pointerleave',off);
+}
+document.addEventListener('touchmove',e=>{ if(e.target.closest('#touch')) e.preventDefault(); },{passive:false});
+
+const $=id=>document.getElementById(id);
+function showTrick(txt,pts){
+  const el=$('trickMsg');
+  el.textContent = txt + (pts?`  +${pts}`:'');
+  el.style.opacity=1;
+  clearTimeout(showTrick.t);
+  showTrick.t=setTimeout(()=>el.style.opacity=0,900);
+}
+function addStyle(pts,label){
+  S.comboT=3; S.combo=Math.min(S.combo+ (label?0:1), 10);
+  const gained=Math.round(pts*S.combo);
+  S.style+=gained;
+  if(label) showTrick(label,gained);
+}
+
+// ---------- game over / restart ----------
+function endGame(){
+  S.over=true; S.running=false;
+  const total=S.score+S.style;
+  $('msg').innerHTML=`
+    <h1>BUSTED!</h1>
+    <h2>менты таки догнали</h2>
+    <p>Очки за заявки: <b>${S.score}</b><br>Крутость за станты: <b>${S.style}</b><br><span style="font-size:26px;color:#ffe14d">ИТОГО: ${total}</span></p>
+    <button id="startBtn">ЕЩЁ РАЗОК!</button>`;
+  $('msg').style.display='flex';
+  $('startBtn').onclick=start;
+  if(engineGain) engineGain.gain.value=0;
+}
+function reset(){
+  for(const c of cops) scene.remove(c.mesh);
+  cops.length=0;
+  P.x=0;P.z=8;P.y=0;P.vy=0;P.yaw=0;P.speed=0;P.pitch=0;P.roll=0;P.airborne=false;P.spin=0;P.wheelieT=0;
+  S.score=0;S.style=0;S.combo=1;S.comboT=0;S.busted=0;S.time=0;
+  for(const p of pickups) scene.remove(p.mesh);
+  pickups.length=0;
+  for(let i=0;i<70;i++){ const p={}; spawnPickup(p); pickups.push(p); }
+  spawnCop();
+}
+function start(){
+  initAudio();
+  if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+  reset();
+  S.over=false; S.running=true;
+  $('msg').style.display='none';
+}
+
+$('startBtn').onclick=start;
+
+// ---------- loop ----------
+const clock=new THREE.Clock();
+const camPos=new THREE.Vector3(), camLook=new THREE.Vector3();
+let firstFrame=true;
+
+function update(dt){
+  S.time+=dt;
+  const fwd={x:Math.sin(P.yaw),z:Math.cos(P.yaw)};
+
+  // ---- controls ----
+  const up=keys['KeyW']||keys['ArrowUp'], down=keys['KeyS']||keys['ArrowDown'];
+  const left=keys['KeyA']||keys['ArrowLeft'], right=keys['KeyD']||keys['ArrowRight'];
+  const hand=keys['Space'];
+
+  if(!P.airborne){
+    if(up) P.speed+=28*dt;
+    if(down) P.speed-=42*dt;
+    P.speed*=(1 - (hand?2.2:0.35)*dt);
+    P.speed=clamp(P.speed,-12,62);
+    const steer=(left?1:0)-(right?1:0);
+    P.yaw+=steer*dt*2.1*clamp(Math.abs(P.speed)/18,0,1)*Math.sign(P.speed||1);
+    // wheelie
+    P.wheelie = up && P.speed>18 && (keys['ShiftLeft']||keys['ShiftRight']);
+    if(P.wheelie){
+      P.pitch=Math.min(P.pitch+dt*1.6,1.05);
+      P.wheelieT+=dt;
+    } else {
+      P.pitch=Math.max(P.pitch-dt*3,0);
+      if(P.wheelieT>0.7){
+        const pts=Math.round(P.wheelieT*30);
+        addStyle(pts, P.wheelieT>1.6?'ЧЁТКИЙ ВИЛЛИ!':'ВИЛЛИ');
+      }
+      P.wheelieT=0;
+    }
+    // ramp launch
+    const rh=rampHeight(P.x,P.z);
+    if(rh && P.speed>10 && rh.fwd>r.r.len-2.2){
+      P.vy=P.speed*(rh.r.h/rh.r.len)*1.5;
+      P.airborne=true; P.spin=0;
+      beep(300,.25,'sawtooth',.12);
+    } else if(rh){
+      P.y=rh.h;
+    } else {
+      P.y=0;
+    }
+  } else {
+    // airborne
+    P.vy-=30*dt;
+    P.y+=P.vy*dt;
+    const steer=(left?1:0)-(right?1:0);
+    P.spin+=steer*dt*6;
+    if(Math.abs(P.spin)>TAU*.9 && !P._spinDone){
+      P._spinDone=true;
+      addStyle(120,'БАЧОК 360!!');
+    }
+    P.speed*=(1-.15*dt);
+    if(P.y<=0){
+      P.y=0;P.airborne=false;P._spinDone=false;
+      const airT=P.airT||0;
+      if(airT>0.8) addStyle(Math.round(airT*35),'ПОЛЁТ!');
+      if(P.pitch>0){ addStyle(30,'ВИЛЛИ В ПОЛЁТЕ!'); }
+      P.pitch=0;P.vy=0;
+      beep(140,.15,'square',.12);
+    }
+  }
+  if(P.airborne) P.airT=(P.airT||0)+dt; else P.airT=0;
+
+  P.x+=fwd.x*P.speed*dt;
+  P.z+=fwd.z*P.speed*dt;
+  P.x=clamp(P.x,-290,290); P.z=clamp(P.z,-290,290);
+
+  // ---- mesh ----
+  const m=P.mesh;
+  m.position.set(P.x,P.y,P.z);
+  m.rotation.set(0,0,0);
+  m.rotateY(P.yaw+P.spin);
+  m.rotateX(P.pitch);
+  m.rotateZ(-((left?1:0)-(right?1:0))*clamp(P.speed/60,0,1)*.35);
+
+  // ---- cops ----
+  const want=copCountForScore(S.score);
+  while(cops.length<want) spawnCop();
+  let nearest=1e9;
+  for(const c of cops){
+    const dx=P.x-c.x, dz=P.z-c.z, dist=Math.hypot(dx,dz);
+    nearest=Math.min(nearest,dist);
+    const targetYaw=Math.atan2(dx,dz);
+    let diff=targetYaw-c.yaw;
+    while(diff>Math.PI)diff-=TAU; while(diff<-Math.PI)diff+=TAU;
+    c.yaw+=clamp(diff,-1,1)*dt*2.4;
+    const chase=clamp(34+dist*.25,26,58)+S.time*.12;
+    c.speed+=( (dist>6?chase:chase*.8) - c.speed )*dt*1.4;
+    c.x+=Math.sin(c.yaw)*c.speed*dt;
+    c.z+=Math.cos(c.yaw)*c.speed*dt;
+    const crh=rampHeight(c.x,c.z);
+    c.y = crh?crh.h:0;
+    c.mesh.position.set(c.x,c.y,c.z);
+    c.mesh.rotation.set(0,c.yaw,0);
+    c.mesh.rotation.x = crh?Math.atan2(crh.r.h,crh.r.len)*((crh.fwd>crh.r.len/2)?-1:1):0;
+    // siren lights
+    c.siren=(c.siren||0)+dt*6;
+    const on=Math.floor(c.siren)%2===0;
+    c.mesh.userData.lights[0].material.color.setHex(on?0xff2222:0x550000);
+    c.mesh.userData.lights[1].material.color.setHex(on?0x2222bb:0x000055);
+    // collide
+    if(dist<2.6 && !P.airborne){
+      S.busted=Math.min(S.busted+dt*.55,1);
+      S.flashT=.25;
+      P.speed*=1-dt*1.5;
+      beep(90,.1,'square',.1);
+    }
+  }
+  S.busted=Math.max(S.busted-dt*.14,0);
+  if(S.busted>=1){ endGame(); return; }
+
+  // ---- pickups ----
+  for(let i=pickups.length-1;i>=0;i--){
+    const p=pickups[i];
+    p.spin+=dt*3;
+    p.mesh.rotation.y=p.spin;
+    p.mesh.position.y=1.2+Math.sin(S.time*3+p.x)*.25;
+    const d=Math.hypot(P.x-p.x,P.z-p.z);
+    if(d<2.2 && Math.abs(P.y-0)<2.5){
+      if(p.type==='zayavka'){
+        S.score+=Math.round(50*S.combo);
+        showTrick('ЗАЯВКА! +'+Math.round(50*S.combo));
+        beep(660,.12,'square',.12); setTimeout(()=>beep(880,.12,'square',.12),90);
+      } else {
+        S.combo=Math.min(S.combo+1,10);
+        S.comboT=4;
+        S.busted=Math.max(S.busted-.25,0);
+        showTrick('ХРУМКА! КОМО x'+S.combo);
+        beep(520,.1,'triangle',.14); setTimeout(()=>beep(780,.14,'triangle',.14),80);
+      }
+      scene.remove(p.mesh);
+      pickups.splice(i,1);
+      const np={}; spawnPickup(np); pickups.push(np);
+    }
+  }
+
+  // combo timer
+  if(S.comboT>0){ S.comboT-=dt; if(S.comboT<=0) S.combo=1; }
+
+  // engine sound
+  if(engineOsc&&soundOn){
+    engineOsc.frequency.value=60+Math.abs(P.speed)*4+(P.airborne?40:0);
+    engineGain.gain.value=S.running?0.025:0;
+  }
+  // siren sound
+  S.sirenT-=dt;
+  if(S.sirenT<=0 && cops.length){
+    S.sirenT=.9;
+    if(nearest<45) beep(nearest<25?720:600,.3,'sine',.05);
+  }
+
+  // ---- camera ----
+  const back=8.5+Math.abs(P.speed)*.06;
+  camPos.set(P.x-Math.sin(P.yaw)*back, P.y+3.6+P.pitch*1.2, P.z-Math.cos(P.yaw)*back);
+  camLook.set(P.x+Math.sin(P.yaw)*6, P.y+1.4, P.z+Math.cos(P.yaw)*6);
+  if(firstFrame){ camera.position.copy(camPos); firstFrame=false; }
+  camera.position.lerp(camPos, 1-Math.pow(.001,dt));
+  camera.lookAt(camLook);
+
+  // ---- HUD ----
+  $('score').innerHTML=S.score+'<small>ОЧКИ</small>';
+  $('styleNum').textContent=S.style;
+  $('combo').textContent=S.combo>1?('КОМО x'+S.combo):'';
+  const el=$('cops');
+  el.textContent='👮 ПОГОНЯ: '+cops.length+' '+ (nearest<15?'!!! ОЧЕНЬ БЛИЗКО !!!':nearest<35?'рядом':'отрыв есть');
+  $('bustedWrap').style.display=S.busted>0.02?'block':'none';
+  $('bustedBar').style.width=(S.busted*100)+'%';
+  document.querySelector('#speedo .kmh').textContent=Math.round(Math.abs(P.speed)*3.2);
+  S.flashT=Math.max(S.flashT-dt,0);
+  $('overlayFlash').style.opacity=S.busted>0.5?(S.busted-0.5)*0.6:S.flashT*.5;
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=Math.min(clock.getDelta(),0.05);
+  if(S.running) update(dt);
+  renderer.render(scene,camera);
+}
+loop();
+</script>
+</body>
+</html>
